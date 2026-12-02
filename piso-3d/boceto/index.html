@@ -35,6 +35,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
 .card .x{position:absolute;right:10px;top:6px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer;color:var(--ink)}
 .tag{display:inline-block;border-radius:10px;padding:0 8px;color:#fff;font-size:.8rem;font-weight:700}
 .toast{position:fixed;left:12px;bottom:70px;background:#3b2f2a;color:#fff;border-radius:12px;padding:6px 12px;font-weight:600;opacity:.92;max-width:calc(100% - 24px)}
+.mis{position:fixed;left:12px;top:70px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 150px);overflow:auto;background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 #d6b386;padding:12px 14px}
+.mis[hidden]{display:none}
+.mis h3{margin:0 0 2px;font-size:1.3rem}
+.mi{display:flex;gap:10px;align-items:center;border-top:2px dashed #ecd6b6;padding:6px 0}
+.mi .ic{font-size:1.6rem;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#ffe3c9;flex:none}
+.mi b{display:block;line-height:1.1}.mi small{opacity:.75;display:block;line-height:1.15}
+.mi .n{margin-left:auto;font-weight:800;white-space:nowrap}
+.ins{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ins span{background:#ffe3c9;border:2px solid var(--edge);border-radius:10px;padding:0 6px;font-weight:700;font-size:.85rem}
+.ins span.no{opacity:.35;filter:grayscale(1)}
+.proy{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#14213d;color:#fff;border-radius:14px;padding:4px 14px;font-weight:700;box-shadow:0 4px 0 #0b1426}
+.proy[hidden]{display:none}
 .legend{position:fixed;left:12px;bottom:12px;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:4px 10px;font-weight:600;font-size:.85rem;box-shadow:0 4px 0 #d6b386}
 .legend span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px}
 @media (max-width:700px){.legend{display:none}.chip .meter{display:none}}
@@ -51,12 +63,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
   <div class="chip"><div><div class="k">Reloj</div><div class="v" id="kHora">09:00</div></div></div>
 </div>
 <aside class="card" id="card" hidden></aside>
+<aside class="mis" id="mis" hidden></aside>
+<div class="proy" id="proy" hidden></div>
 <div class="toast" id="toast">Cargando el piso…</div>
 <div class="legend">Estado (simulado):<span style="background:#3fb56b"></span>Libre<span style="background:#3d8bfd"></span>En llamada<span style="background:#e5534b"></span>Llamada larga<span style="background:#f2b632"></span>Poscierre<span style="background:#a99c90"></span>Pausa</div>
 <nav class="bar">
   <button id="bPausa">⏸ Pausa</button>
   <button id="bVel">⏩ x1</button>
   <button id="bCentrar">🎯 Centrar</button>
+  <button id="bMis">🎖 Misiones</button>
+  <button id="bProy">📺 Proyección</button>
   <button id="bTop">🏆 Top del mes</button>
 </nav>
 <script>
@@ -109,6 +125,7 @@ function etiqueta(texto,fondo,ancho){
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(ancho||6,ancho?ancho/4:1.5,1);s.renderOrder=10;return s;
 }
 
+var letreros=[];
 var ROOM={w:40,d:30}, mundo=new THREE.Group(); scene.add(mundo);
 function construirCuarto(){
   var W=ROOM.w,D=ROOM.d,H=7;
@@ -128,9 +145,9 @@ function construirCuarto(){
   var tb=lienzo(512,256,function(g){g.fillStyle='#2f5d50';g.fillRect(0,0,512,256);g.strokeStyle='#8b5a3c';g.lineWidth=16;g.strokeRect(0,0,512,256);g.fillStyle='#fff';g.font='800 52px "Baloo 2"';g.textAlign='center';g.fillText('Meta del día',256,80);g.font='700 40px "Baloo 2"';g.fillText('NS ≥ 90 % · ≤ 20 s',256,150);g.fillStyle='#ffd166';g.fillText('★ ¡Tú puedes! ★',256,215)});
   var pz=new THREE.Mesh(new THREE.PlaneGeometry(9,4.5),new THREE.MeshBasicMaterial({map:tb}));pz.position.set(-W/2+9,4.2,-D/2+.02);mundo.add(pz);
   /* tablero de llamadas en espera */
-  var tvTex=lienzo(512,256,function(){});
-  var tv=new THREE.Mesh(new THREE.PlaneGeometry(7,3.5),new THREE.MeshBasicMaterial({map:tvTex}));tv.position.set(W/2-7,4.4,-D/2+.1);mundo.add(tv);
-  caja(7.4,3.9,.2,mat(0x2b2b2b),W/2-7,4.4,-D/2-.02,mundo);
+  var tvTex=lienzo(1024,512,function(){});
+  var tv=new THREE.Mesh(new THREE.PlaneGeometry(10,5),new THREE.MeshBasicMaterial({map:tvTex}));tv.position.set(W/2-8,4.2,-D/2+.1);mundo.add(tv);
+  caja(10.5,5.5,.2,mat(0x2b2b2b),W/2-8,4.2,-D/2-.02,mundo);window.__tvPos=new THREE.Vector3(W/2-8,0,-D/2+5);
   window.__tv=tvTex;
   /* plantas, café y sofá de pausa */
   function planta(x,z){caja(1.1,1,1.1,mat(0xd9825b),x,.5,z,mundo);var h=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,0),mat(0x5cb85c,{flatShading:true}));h.position.set(x,1.9,z);h.castShadow=true;mundo.add(h)}
@@ -166,7 +183,9 @@ function crearAgente(a,x,z,colorZona){
   var bm=new THREE.MeshBasicMaterial({color:0x3fb56b});var burb=new THREE.Mesh(geoBurb,bm);burb.position.set(0,3.35,.45);g.add(burb);
   var nom=etiqueta((a.nombre||a.login||'').split(' ')[0].toUpperCase(),'rgba(59,47,42,.85)',2.6);nom.position.set(0,4.1,.45);g.add(nom);
   var proxy=new THREE.Mesh(new THREE.BoxGeometry(2.4,4,2.4),new THREE.MeshBasicMaterial({visible:false}));proxy.position.y=2;proxy.userData.i=agentes.length;g.add(proxy);clicables.push(proxy);
-  agentes.push({a:a,g:g,p:p,cab:cab,burb:burb,bm:bm,pantalla:pantalla,fase:r()*6.28,seed:hash(a.login||a.nombre||String(agentes.length))});
+  var med=new THREE.Sprite(new THREE.SpriteMaterial({map:texMedalla(0),depthTest:false}));med.scale.set(1,1,1);med.position.set(.95,3.35,.45);med.renderOrder=11;g.add(med);
+  var flecha=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,4),new THREE.MeshBasicMaterial({color:0xff8a3d}));flecha.rotation.x=Math.PI;flecha.position.set(0,5.3,.45);flecha.visible=false;g.add(flecha);
+  agentes.push({med:med,flecha:flecha,a:a,g:g,p:p,cab:cab,burb:burb,bm:bm,pantalla:pantalla,fase:r()*6.28,seed:hash(a.login||a.nombre||String(agentes.length))});
 }
 
 /* ---------- layout: islas por cartera ---------- */
@@ -188,7 +207,7 @@ function construir(data){
       var tap=new THREE.Mesh(new THREE.PlaneGeometry(isla.w,isla.d),mat(col.getHex(),{rough:1}));tap.rotation.x=-Math.PI/2;tap.position.set(cx,.02,cz);tap.receiveShadow=true;mundo.add(tap);
       var borde=new THREE.Mesh(new THREE.PlaneGeometry(isla.w+.5,isla.d+.5),mat(col.clone().multiplyScalar(.75).getHex()));borde.rotation.x=-Math.PI/2;borde.position.set(cx,.01,cz);mundo.add(borde);
       var pc=(data.por_cartera||[]).filter(function(c){return c.cartera===isla.k})[0];
-      var et=etiqueta(isla.k.replace('BRADESCARD','BRADES')+(pc&&pc.ns!=null?' · '+pc.ns+'%':''),isla.color,7);et.position.set(cx,4.9,cz-isla.d/2+.4);mundo.add(et);
+      var et=etiqueta(isla.k.replace('BRADESCARD','BRADES')+(pc&&pc.ns!=null?' · '+pc.ns+'%':''),isla.color,7);et.position.set(cx,4.9,cz-isla.d/2+.4);letreros.push(et);mundo.add(et);
       grupos[isla.k].forEach(function(a,i){var c=i%isla.cols,r=Math.floor(i/isla.cols);crearAgente(a,cx-isla.w/2+1.6+1.6+c*3.2-1.6+.0,cz-isla.d/2+2.6+r*3.8,col.clone().multiplyScalar(.8).getHex())});
       x+=isla.w+1.5;
     });
@@ -205,6 +224,74 @@ function hud(d){
   $('mNs').style.width=Math.min(100,k.ns||0)+'%';$('mNs').style.background=k.ns>=95?'#3fb56b':k.ns>=90?'#f2b632':'#e5534b';
   $('kRec').textContent=fmt(k.recibidas);$('kAt').textContent=fmt(k.atendidas);$('kTmo').textContent=mmss(k.tmo);
 }
+/* ---------- MISIONES (cifras reales del mes, JSON de INTER ATC) ----------
+   Cada misión cumplida = 1 insignia. Umbrales alineados al GLOSARIO de
+   TABLERO INTER (NS meta 90 % / verde 95 %, ASA verde ≤ 20 s). Las que
+   dependen de encuestas piden una muestra mínima para ser justas. */
+var MISIONES=[
+  {id:'ns',ic:'⏱',nom:'Siempre a tiempo',desc:'NS del mes ≥ 95 % (meta 90 %)',ok:function(a){return a.ns!=null&&a.ns>=95}},
+  {id:'asa',ic:'⚡',nom:'Rayo',desc:'Espera promedio ≤ 10 s',ok:function(a){return a.asa_seg!=null&&a.asa_seg<=10}},
+  {id:'vol',ic:'📞',nom:'Maratonista',desc:'Atendidas en el 25 % más alto del equipo',ok:function(a){return (a.atendidas||0)>=UMBRAL.vol}},
+  {id:'trf',ic:'🧩',nom:'Lo resuelvo yo',desc:'Transferencias ≤ 5 % (mín. 10 atendidas)',ok:function(a){return (a.atendidas||0)>=10&&a.pct_transferencias!=null&&a.pct_transferencias<=5}},
+  {id:'nps',ic:'😊',nom:'Cliente feliz',desc:'NPS ≥ 50 con 5+ encuestas',ok:function(a){return (a.encuestas||0)>=5&&a.nps!=null&&a.nps>=50}},
+  {id:'fcr',ic:'🎯',nom:'A la primera',desc:'FCR ≥ 70 % con 5+ respuestas',ok:function(a){return (a.fcrN||0)>=5&&a.fcr!=null&&a.fcr>=70}}
+];
+/* Umbral relativo: el volumen depende de cuántos días lleva el mes, así que
+   Maratonista se mide contra el propio equipo (percentil 75). */
+var UMBRAL={vol:Infinity};
+function calcUmbrales(){var v=agentes.map(function(o){return o.a.atendidas||0}).sort(function(a,b){return a-b});if(v.length){UMBRAL.vol=Math.max(1,v[Math.floor(v.length*.75)]);MISIONES[2].desc='Atendidas en el 25 % más alto del equipo (≥ '+UMBRAL.vol+' este mes)'}}
+function logros(a){return MISIONES.filter(function(m){return m.ok(a)})}
+var _medCache={};
+function texMedalla(n){
+  if(_medCache[n])return _medCache[n];
+  var col=n>=5?'#7fd3ff':n>=3?'#ffd166':n>=1?'#e0a96d':'#cfc3b5';
+  var t=lienzo(128,128,function(g){g.fillStyle=col;g.beginPath();for(var i=0;i<10;i++){var r=i%2?30:58,a=-Math.PI/2+i*Math.PI/5;g.lineTo(64+r*Math.cos(a),64+r*Math.sin(a))}g.closePath();g.fill();g.strokeStyle='#3b2f2a';g.lineWidth=6;g.stroke();g.fillStyle='#3b2f2a';g.font='800 44px "Baloo 2"';g.textAlign='center';g.textBaseline='middle';g.fillText(n,64,70)});
+  _medCache[n]=t;return t;
+}
+function insigniasHtml(a){return '<div class="ins">'+MISIONES.map(function(m){return '<span class="'+(m.ok(a)?'':'no')+'" title="'+m.nom+': '+m.desc+'">'+m.ic+' '+m.nom+'</span>'}).join('')+'</div>'}
+function aplicarMedallas(){calcUmbrales();agentes.forEach(function(o){o.logros=logros(o.a).length;o.med.material.map=texMedalla(o.logros);o.med.material.needsUpdate=true})}
+function panelMisiones(){
+  var p=$('mis'),n=agentes.length;
+  var h='<button class="x" aria-label="Cerrar" style="position:absolute;right:16px;margin-top:-4px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer">✕</button><h3>🎖 Misiones del mes</h3><div class="sub" style="opacity:.7;font-size:.9rem">Cada misión cumplida da una insignia. Se calculan con las cifras reales del mes.</div>';
+  MISIONES.forEach(function(m){var c=agentes.filter(function(o){return m.ok(o.a)}).length;h+='<div class="mi"><div class="ic">'+m.ic+'</div><div><b>'+m.nom+'</b><small>'+m.desc+'</small></div><div class="n">'+c+' / '+n+'</div></div>'});
+  var top=agentes.slice().sort(function(a,b){return b.logros-a.logros||(b.a.atendidas||0)-(a.a.atendidas||0)}).slice(0,5);
+  h+='<div class="mi" style="display:block"><b>🏅 Más insignias</b>'+top.map(function(o){return '<div style="display:flex;justify-content:space-between;gap:8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(o.a.nombre||o.a.login)+'</span><span style="white-space:nowrap;flex:none;color:#e0a13d">'+'★'.repeat(o.logros)+' <b style="color:#3b2f2a">'+o.logros+'</b></span></div>'}).join('')+'</div>';
+  p.innerHTML=h;p.hidden=false;p.querySelector('.x').onclick=function(){p.hidden=true};
+}
+
+/* ---------- MODO PROYECCIÓN: recorre a todos y los muestra en la TV ---------- */
+var proy={on:false,i:0,t:0,DUR:7};
+var spot=new THREE.Mesh(new THREE.CircleGeometry(2,32),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.6}));spot.rotation.x=-Math.PI/2;spot.visible=false;scene.add(spot);
+function tarjetaTV(o){
+  var t=window.__tv;if(!t)return;var g=t.image.getContext('2d'),a=o.a,W=1024,H=512;
+  g.fillStyle='#14213d';g.fillRect(0,0,W,H);
+  g.fillStyle='#ff8a3d';g.fillRect(0,0,W,12);
+  g.fillStyle='#fff';g.font='800 64px "Baloo 2"';g.fillText((a.nombre||a.login||'').slice(0,22),36,86);
+  g.fillStyle='#9fb3d1';g.font='600 32px "Baloo 2"';g.fillText((a.campana_dominante||'')+' · '+(proy.i+1)+' de '+agentes.length,36,128);
+  var kp=[['Atendidas',fmt(a.atendidas)],['Nivel de servicio',a.ns!=null?String(a.ns).replace('.',',')+' %':'—'],['TMO',mmss(a.tmo_seg)],['Espera prom.',a.asa_seg!=null?a.asa_seg+' s':'—'],['NPS',a.nps!=null?String(a.nps):'—'],['Transferencias',a.pct_transferencias!=null?String(a.pct_transferencias).replace('.',',')+' %':'—']];
+  kp.forEach(function(k,i){var x=36+(i%3)*325,y=150+Math.floor(i/3)*112;g.fillStyle='#1f3157';g.fillRect(x,y,305,100);g.fillStyle='#9fb3d1';g.font='600 26px "Baloo 2"';g.fillText(k[0],x+16,y+36);g.fillStyle=i===1&&a.ns!=null?(a.ns>=95?'#7bd389':a.ns>=90?'#ffd166':'#ff7b72'):'#fff';g.font='800 48px "Baloo 2"';g.fillText(k[1],x+16,y+86)});
+  g.font='600 24px "Baloo 2"';var x=36;
+  MISIONES.forEach(function(m){var ok=m.ok(a);g.globalAlpha=ok?1:.3;g.fillStyle=ok?'#ffd166':'#9fb3d1';var txt=m.ic+' '+m.nom;var i=MISIONES.indexOf(m);g.fillText(txt,36+(i%3)*325,446+Math.floor(i/3)*36)});
+  g.globalAlpha=1;t.needsUpdate=true;
+}
+function mostrarProy(){
+  agentes.forEach(function(o){o.flecha.visible=false});
+  var o=agentes[proy.i];if(!o)return;o.flecha.visible=true;
+  /* encuadre: a medio camino entre el asesor y la TV, para ver ambos */
+  /* cámara sobre la TV (que se lea la tarjeta); el asesor lleva flecha y foco de luz */
+  var tp=window.__tvPos||new THREE.Vector3();
+  foco.set(tp.x-2,2.5,tp.z-1);zoomObj=ESC/7.5;
+  spot.position.set(o.g.position.x,.06,o.g.position.z);spot.visible=true;
+  tarjetaTV(o);
+  $('proy').textContent='📺 Proyección · '+(o.a.nombre||o.a.login)+' ('+(proy.i+1)+'/'+agentes.length+') · '+(o.logros||0)+' insignias';
+}
+function setProy(on){
+  proy.on=on;proy.t=0;$('bProy').classList.toggle('on',on);$('bProy').textContent=on?'⏹ Detener':'📺 Proyección';$('proy').hidden=!on;
+  if(!on)spot.visible=false;
+  letreros.forEach(function(l){l.visible=!on});
+  if(on){$('card').hidden=true;$('mis').hidden=true;mostrarProy()}else{agentes.forEach(function(o){o.flecha.visible=false});foco.set(0,0,0);zoomObj=1;pintarTV()}
+}
+
 function ficha(i){
   var o=agentes[i],a=o.a,c=$('card');
   c.innerHTML='<button class="x" aria-label="Cerrar">✕</button><h3>'+(a.nombre||a.login)+'</h3><div class="sub">'+(a.campana_dominante||'')+'</div>'+
@@ -214,7 +301,8 @@ function ficha(i){
     '<div class="row"><span>TMO</span><span>'+mmss(a.tmo_seg)+'</span></div>'+
     '<div class="row"><span>Espera promedio</span><span>'+(a.asa_seg!=null?a.asa_seg+' s':'—')+'</span></div>'+
     '<div class="row"><span>NPS</span><span>'+(a.nps!=null?a.nps:'—')+' <small>('+fmt(a.encuestas)+' enc.)</small></span></div>'+
-    '<div class="sub" style="margin-top:6px">El estado es simulado; las cifras vienen de INTER ATC.</div>';
+    '<div class="row"><span>Insignias</span><span>'+logros(a).length+' / '+MISIONES.length+'</span></div>'+insigniasHtml(a)+
+    '<div class="sub" style="margin-top:6px">El estado es simulado; las cifras y misiones vienen de INTER ATC.</div>';
   c.hidden=false;c.querySelector('.x').onclick=function(){c.hidden=true};
   foco.set(o.g.position.x,0,o.g.position.z);zoomObj=1.9;
 }
@@ -223,10 +311,11 @@ function ficha(i){
 var minuto=9*60, vel=1, pausa=false, zoomObj=1;
 function estadoDe(o,t){var r=rnd(o.seed+Math.floor(t/7)*7919)();return r<.08?'larga':r<.55?'llamada':r<.68?'poscierre':r<.82?'pausa':'libre'}
 function pintarTV(){
-  var t=window.__tv;if(!t)return;var g=t.image.getContext('2d');var en=agentes.filter(function(o){return o.estado==='llamada'||o.estado==='larga'}).length;
+  if(proy.on)return;
+  var t=window.__tv;if(!t)return;var g=t.image.getContext('2d');g.save();g.scale(2,2);var en=agentes.filter(function(o){return o.estado==='llamada'||o.estado==='larga'}).length;
   g.fillStyle='#14213d';g.fillRect(0,0,512,256);g.fillStyle='#fff';g.font='800 40px "Baloo 2"';g.fillText('EN VIVO',24,52);
   g.font='700 34px "Baloo 2"';g.fillStyle='#9fd8ff';g.fillText('En llamada: '+en,24,110);g.fillStyle='#7bd389';g.fillText('Libres: '+agentes.filter(function(o){return o.estado==='libre'}).length,24,160);
-  g.fillStyle='#ffd166';g.fillText('Pausa: '+agentes.filter(function(o){return o.estado==='pausa'}).length,24,210);t.needsUpdate=true;
+  g.fillStyle='#ffd166';g.fillText('Pausa: '+agentes.filter(function(o){return o.estado==='pausa'}).length,24,210);g.restore();t.needsUpdate=true;
 }
 function tick(){
   agentes.forEach(function(o){o.estado=estadoDe(o,minuto);o.bm.color.set(ESTADOS[o.estado]);o.pantalla.material.color.set(o.estado==='pausa'?0x334455:0x9fd8ff)});
@@ -244,6 +333,8 @@ cv.addEventListener('wheel',function(e){e.preventDefault();zoomObj=Math.min(3.5,
 $('bPausa').onclick=function(){pausa=!pausa;this.textContent=pausa?'▶ Seguir':'⏸ Pausa';this.classList.toggle('on',pausa)};
 $('bVel').onclick=function(){vel=vel===1?3:vel===3?8:1;this.textContent='⏩ x'+vel};
 $('bCentrar').onclick=function(){foco.set(0,0,0);zoomObj=1;$('card').hidden=true};
+$('bMis').onclick=function(){var p=$('mis');if(!p.hidden){p.hidden=true;return}if(proy.on)setProy(false);panelMisiones()};
+$('bProy').onclick=function(){setProy(!proy.on)};
 $('bTop').onclick=function(){var top=agentes.map(function(o,i){return {i:i,n:o.a.atendidas||0}}).sort(function(a,b){return b.n-a.n})[0];if(top)ficha(top.i)};
 
 /* ---------- bucle ---------- */
@@ -251,6 +342,8 @@ var reloj=new THREE.Clock(), acum=0;
 function loop(){
   requestAnimationFrame(loop);var dt=Math.min(.05,reloj.getDelta()),t=reloj.elapsedTime;
   if(!pausa&&agentes.length){acum+=dt*vel;if(acum>.5){minuto+=Math.floor(acum/.5);acum%=.5;if(minuto>=21*60)minuto=9*60;tick()}}
+  if(proy.on&&agentes.length){proy.t+=dt;if(proy.t>proy.DUR){proy.t=0;proy.i=(proy.i+1)%agentes.length;mostrarProy()}}
+  agentes.forEach(function(o){if(o.flecha.visible){o.flecha.position.y=5.3+Math.sin(t*5)*.25;o.flecha.rotation.y=t*2}});
   zoom+=(zoomObj-zoom)*.12;colocarCam();
   agentes.forEach(function(o){
     var hablando=o.estado==='llamada'||o.estado==='larga';
@@ -264,7 +357,7 @@ function loop(){
 
 resize();loop();
 fetch(URL,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-  construir(d);hud(d);tick();
+  construir(d);hud(d);aplicarMedallas();tick();
   $('toast').textContent=(d.mes||'')+' · '+(d.por_asesor||[]).length+' asesores · datos de INTER ATC · estados animados (simulados)';
   setTimeout(function(){$('toast').style.display='none'},6000);
 }).catch(function(e){$('toast').textContent='No se pudo cargar inter-atc.json ('+e.message+'). Recarga la página.'});
