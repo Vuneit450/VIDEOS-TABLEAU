@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piso de Operación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* BOCETO (2026-12-02): piso de INTER ATC como simulador de gestión
+   isométrico. Diseño original del género "management sim" acogedor:
+   cuarto recortado, personajes chibi, globos de estado y HUD de juego.
+   Datos: inter-atc.json en vivo (mismo que el Piso 3D). */
+:root{--ink:#3b2f2a;--paper:#fff8ec;--edge:#e7c9a0;--accent:#ff8a3d;--ok:#3fb56b;--warn:#f2b632;--bad:#e5534b;--sky:#bfe6ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6ff,#e9f6ff);font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.hud{position:fixed;left:12px;right:12px;top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.chip{pointer-events:auto;background:var(--paper);border:3px solid var(--edge);border-radius:16px;padding:4px 12px;box-shadow:0 4px 0 #d6b386;display:flex;align-items:center;gap:6px;font-weight:700;line-height:1.1}
+.chip .k{font-size:.72rem;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.chip .v{font-size:1.15rem}
+.chip.title{background:var(--accent);border-color:#e36d1f;box-shadow:0 4px 0 #c95c14;color:#fff;font-size:1.1rem}
+.meter{width:70px;height:10px;background:#f1dcc0;border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+.bar button{font:inherit;font-weight:700;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #d6b386;cursor:pointer;color:var(--ink)}
+.bar button:active{transform:translateY(3px);box-shadow:0 1px 0 #d6b386}
+.bar button.on{background:#ffe3c9;border-color:var(--accent)}
+.card{position:fixed;right:12px;top:70px;width:min(300px,calc(100% - 24px));background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 #d6b386;padding:12px 14px}
+.card[hidden]{display:none}
+.card h3{margin:0;font-size:1.3rem;line-height:1.1}
+.card .sub{opacity:.7;font-size:.9rem;margin-bottom:6px}
+.card .row{display:flex;justify-content:space-between;border-top:2px dashed #ecd6b6;padding:4px 0;font-weight:600}
+.card .x{position:absolute;right:10px;top:6px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer;color:var(--ink)}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;color:#fff;font-size:.8rem;font-weight:700}
+.toast{position:fixed;left:12px;bottom:70px;background:#3b2f2a;color:#fff;border-radius:12px;padding:6px 12px;font-weight:600;opacity:.92;max-width:calc(100% - 24px)}
+.legend{position:fixed;left:12px;bottom:12px;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:4px 10px;font-weight:600;font-size:.85rem;box-shadow:0 4px 0 #d6b386}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px}
+@media (max-width:700px){.legend{display:none}.chip .meter{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="chip title">☎ INTER · Piso de Operación</div>
+  <div class="chip"><div><div class="k">Nivel de servicio</div><div class="v" id="kNs">—</div></div><div class="meter"><i id="mNs" style="width:0"></i></div></div>
+  <div class="chip"><div><div class="k">Recibidas</div><div class="v" id="kRec">—</div></div></div>
+  <div class="chip"><div><div class="k">Atendidas</div><div class="v" id="kAt">—</div></div></div>
+  <div class="chip"><div><div class="k">TMO</div><div class="v" id="kTmo">—</div></div></div>
+  <div class="chip"><div><div class="k">Reloj</div><div class="v" id="kHora">09:00</div></div></div>
+</div>
+<aside class="card" id="card" hidden></aside>
+<div class="toast" id="toast">Cargando el piso…</div>
+<div class="legend">Estado (simulado):<span style="background:#3fb56b"></span>Libre<span style="background:#3d8bfd"></span>En llamada<span style="background:#e5534b"></span>Llamada larga<span style="background:#f2b632"></span>Poscierre<span style="background:#a99c90"></span>Pausa</div>
+<nav class="bar">
+  <button id="bPausa">⏸ Pausa</button>
+  <button id="bVel">⏩ x1</button>
+  <button id="bCentrar">🎯 Centrar</button>
+  <button id="bTop">🏆 Top del mes</button>
+</nav>
+<script>
+(function(){
+var URL='https://biblioteca.jesusjonathan171.workers.dev/api/inter-atc.json';
+var COLORES=['#ff9f5a','#5bb8ff','#7bd389','#c58bff','#ff7aa8','#ffd166','#4fd1c5','#f6a06b','#9ab3ff','#b5e48c','#ffb4a2'];
+var ESTADOS={libre:'#3fb56b',llamada:'#3d8bfd',larga:'#e5534b',poscierre:'#f2b632',pausa:'#a99c90'};
+var $=function(i){return document.getElementById(i)};
+function fmt(n){return n==null?'—':Number(n).toLocaleString('es-MX')}
+function mmss(s){if(s==null)return '—';s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function hash(str){var h=2166136261>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function rnd(seed){var s=seed>>>0;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+
+/* ---------- escena ---------- */
+var cv=$('c'), renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+var scene=new THREE.Scene();
+var cam=new THREE.OrthographicCamera(-1,1,1,-1,1,400);
+var ISO=new THREE.Vector3(1,0.82,1).normalize();
+var foco=new THREE.Vector3(0,0,0), zoom=1, ESC=28;
+function colocarCam(){cam.position.copy(foco).addScaledVector(ISO,100);cam.lookAt(foco);cam.zoom=zoom;cam.updateProjectionMatrix()}
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);var a=w/h;cam.left=-ESC*a;cam.right=ESC*a;cam.top=ESC;cam.bottom=-ESC;colocarCam()}
+addEventListener('resize',resize);
+
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x9a7b62,0.75));
+var sol=new THREE.DirectionalLight(0xfff0d6,0.75); sol.position.set(-30,50,20); sol.castShadow=true;
+sol.shadow.mapSize.set(2048,2048); var sc=sol.shadow.camera; sc.left=-60;sc.right=60;sc.top=60;sc.bottom=-60;sc.far=200; sol.shadow.bias=-0.0008;
+scene.add(sol);
+
+function mat(c,o){o=o||{};o.color=c;if(o.rough==null)o.roughness=0.85;else{o.roughness=o.rough;delete o.rough}return new THREE.MeshStandardMaterial(o)}
+function caja(w,h,d,m,x,y,z,g){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(g||scene).add(b);return b}
+function lienzo(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+
+/* piso de losetas tipo damero cálido */
+function texPiso(){return lienzo(256,256,function(g){
+  for(var y=0;y<4;y++)for(var x=0;x<4;x++){g.fillStyle=(x+y)%2?'#f3d9b1':'#ead0a6';g.fillRect(x*64,y*64,64,64)}
+  g.strokeStyle='rgba(120,80,40,.18)';g.lineWidth=2;for(var i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke()}
+})}
+function texMuro(){return lienzo(256,256,function(g){
+  g.fillStyle='#fde9d4';g.fillRect(0,0,256,256);
+  g.fillStyle='#f8dcc0';for(var x=0;x<256;x+=32)g.fillRect(x,0,16,256);
+  g.fillStyle='#c98b5c';g.fillRect(0,220,256,36);g.fillStyle='#b5784b';g.fillRect(0,216,256,6);
+})}
+function etiqueta(texto,fondo,ancho){
+  var t=lienzo(512,128,function(g){
+    g.fillStyle=fondo;var r=40;g.beginPath();g.moveTo(r,8);g.arcTo(504,8,504,120,r);g.arcTo(504,120,8,120,r);g.arcTo(8,120,8,8,r);g.arcTo(8,8,504,8,r);g.fill();
+    g.fillStyle='#fff';g.font='800 '+(texto.length>12?46:60)+'px "Baloo 2", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(texto,256,68);
+  });
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(ancho||6,ancho?ancho/4:1.5,1);s.renderOrder=10;return s;
+}
+
+var ROOM={w:40,d:30}, mundo=new THREE.Group(); scene.add(mundo);
+function construirCuarto(){
+  var W=ROOM.w,D=ROOM.d,H=7;
+  var tp=texPiso();tp.wrapS=tp.wrapT=THREE.RepeatWrapping;tp.repeat.set(W/4,D/4);
+  var piso=new THREE.Mesh(new THREE.PlaneGeometry(W,D),mat(0xffffff,{map:tp}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;mundo.add(piso);
+  caja(W+1,1.4,D+1,mat(0x9b6b47),-.5,-.78,-.5,mundo);   /* losa */
+  caja(W+1.6,.5,D+1.6,mat(0x7cc47f),-.5,-1.75,-.5,mundo);  /* pasto bajo la losa */
+  var tm=texMuro();tm.wrapS=THREE.RepeatWrapping;
+  var mFondo=mat(0xffffff,{map:tm.clone()});mFondo.map.repeat.set(W/6,1);mFondo.map.needsUpdate=true;
+  var mIzq=mat(0xffffff,{map:tm.clone()});mIzq.map.repeat.set(D/6,1);mIzq.map.needsUpdate=true;
+  caja(W+1,H,.6,mFondo,-.5,H/2,-D/2-.3,mundo);
+  caja(.6,H,D,mIzq,-W/2-.3,H/2,0,mundo);
+  /* ventanas con cielo */
+  var vidrio=new THREE.MeshBasicMaterial({color:0xaee3ff}), marco=mat(0xffffff);
+  for(var i=0;i<3;i++){var z=-D/2+D*(i+.5)/3;caja(.2,3.2,4.4,marco,-W/2+.05,4,z,mundo);var v=new THREE.Mesh(new THREE.PlaneGeometry(4,2.8),vidrio);v.rotation.y=Math.PI/2;v.position.set(-W/2+.2,4,z);mundo.add(v);caja(.25,.12,4,marco,-W/2+.2,4,z,mundo);}
+  /* pizarrón de metas */
+  var tb=lienzo(512,256,function(g){g.fillStyle='#2f5d50';g.fillRect(0,0,512,256);g.strokeStyle='#8b5a3c';g.lineWidth=16;g.strokeRect(0,0,512,256);g.fillStyle='#fff';g.font='800 52px "Baloo 2"';g.textAlign='center';g.fillText('Meta del día',256,80);g.font='700 40px "Baloo 2"';g.fillText('NS ≥ 90 % · ≤ 20 s',256,150);g.fillStyle='#ffd166';g.fillText('★ ¡Tú puedes! ★',256,215)});
+  var pz=new THREE.Mesh(new THREE.PlaneGeometry(9,4.5),new THREE.MeshBasicMaterial({map:tb}));pz.position.set(-W/2+9,4.2,-D/2+.02);mundo.add(pz);
+  /* tablero de llamadas en espera */
+  var tvTex=lienzo(512,256,function(){});
+  var tv=new THREE.Mesh(new THREE.PlaneGeometry(7,3.5),new THREE.MeshBasicMaterial({map:tvTex}));tv.position.set(W/2-7,4.4,-D/2+.1);mundo.add(tv);
+  caja(7.4,3.9,.2,mat(0x2b2b2b),W/2-7,4.4,-D/2-.02,mundo);
+  window.__tv=tvTex;
+  /* plantas, café y sofá de pausa */
+  function planta(x,z){caja(1.1,1,1.1,mat(0xd9825b),x,.5,z,mundo);var h=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,0),mat(0x5cb85c,{flatShading:true}));h.position.set(x,1.9,z);h.castShadow=true;mundo.add(h)}
+  planta(-W/2+1.5,-D/2+1.5);planta(W/2-1.5,-D/2+1.5);planta(-W/2+1.5,D/2-1.5);
+  caja(5,1.2,1.6,mat(0x8fb8de),-W/2+4,.6,D/2-2,mundo);caja(5,1.4,.5,mat(0x7aa5cc),-W/2+4,1.3,D/2-1.4,mundo); /* sofá */
+  caja(1.6,1.1,1.6,mat(0xa0714f),-W/2+8.5,.55,D/2-2,mundo);caja(.6,.6,.5,mat(0x333333),-W/2+8.5,1.4,D/2-2,mundo); /* café */
+}
+
+/* ---------- personajes chibi ---------- */
+var PIEL=[0xf6d2b0,0xe8b58f,0xc98d64,0xa36a45,0x7b4b2e], PELO=[0x2b1d16,0x5a3a20,0xc99a4f,0x9c3f1c,0x1d1d2b], ROPA=[0xff8a3d,0x4aa3ff,0x7bd389,0xc58bff,0xff6f91,0xffc145,0x38c6b5,0x8c9eff];
+var geoCab=new THREE.SphereGeometry(.62,16,12), geoCuerpo=new THREE.CylinderGeometry(.42,.55,1,12), geoOjo=new THREE.SphereGeometry(.07,8,6);
+var geoBurb=new THREE.SphereGeometry(.34,14,10);
+var agentes=[], clicables=[];
+function crearAgente(a,x,z,colorZona){
+  var r=rnd(hash(a.login||a.nombre||''));
+  var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.PI;mundo.add(g); /* de frente a la cámara */
+  /* escritorio + silla + monitor */
+  caja(2.4,.2,1.4,mat(0xd9a46b),0,1.1,-.6,g);caja(.2,1,1.2,mat(0xb98652),-1,.55,-.6,g);caja(.2,1,1.2,mat(0xb98652),1,.55,-.6,g);
+  caja(1.3,.85,.12,mat(0x2a2a33),0,1.75,-1.05,g);
+  var pantalla=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.7),new THREE.MeshBasicMaterial({color:0x9fd8ff}));pantalla.position.set(0,1.75,-.98);g.add(pantalla);
+  caja(1,.15,1,mat(colorZona),0,.75,.55,g);caja(1,1,.15,mat(colorZona),0,1.2,1.02,g);
+  /* persona */
+  var p=new THREE.Group();p.position.set(0,.8,.45);g.add(p);
+  var cuerpo=new THREE.Mesh(geoCuerpo,mat(ROPA[Math.floor(r()*ROPA.length)]));cuerpo.position.y=.6;cuerpo.castShadow=true;p.add(cuerpo);
+  var cab=new THREE.Group();cab.position.y=1.65;p.add(cab);
+  var piel=mat(PIEL[Math.floor(r()*PIEL.length)]);var c=new THREE.Mesh(geoCab,piel);c.castShadow=true;cab.add(c);
+  var mp=mat(PELO[Math.floor(r()*PELO.length)]);
+  var pelo=new THREE.Mesh(new THREE.SphereGeometry(.66,16,12,0,Math.PI*2,0,Math.PI*(r()<.5?.55:.7)),mp);pelo.rotation.x=.35;cab.add(pelo);
+  if(r()<.4){var cola=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),mp);cola.position.set(0,-.05,.62);cab.add(cola)}
+  var ojoM=mat(0x1a1a1a);[-.2,.2].forEach(function(ox){var o=new THREE.Mesh(geoOjo,ojoM);o.position.set(ox,.02,-.58);cab.add(o)});
+  if(r()<.5){var dia=new THREE.Mesh(new THREE.TorusGeometry(.66,.05,6,20,Math.PI),mat(0x333333));dia.rotation.z=0;cab.add(dia)}
+  /* globo de estado */
+  var bm=new THREE.MeshBasicMaterial({color:0x3fb56b});var burb=new THREE.Mesh(geoBurb,bm);burb.position.set(0,3.35,.45);g.add(burb);
+  var nom=etiqueta((a.nombre||a.login||'').split(' ')[0].toUpperCase(),'rgba(59,47,42,.85)',2.6);nom.position.set(0,4.1,.45);g.add(nom);
+  var proxy=new THREE.Mesh(new THREE.BoxGeometry(2.4,4,2.4),new THREE.MeshBasicMaterial({visible:false}));proxy.position.y=2;proxy.userData.i=agentes.length;g.add(proxy);clicables.push(proxy);
+  agentes.push({a:a,g:g,p:p,cab:cab,burb:burb,bm:bm,pantalla:pantalla,fase:r()*6.28,seed:hash(a.login||a.nombre||String(agentes.length))});
+}
+
+/* ---------- layout: islas por cartera ---------- */
+function construir(data){
+  var lista=(data.por_asesor||[]).slice();
+  var grupos={};lista.forEach(function(a){var k=a.campana_dominante||'OTRA';(grupos[k]=grupos[k]||[]).push(a)});
+  var claves=Object.keys(grupos).sort(function(a,b){return grupos[b].length-grupos[a].length});
+  var islas=claves.map(function(k,i){var n=grupos[k].length,cols=Math.max(1,Math.ceil(Math.sqrt(n*1.4))),rows=Math.ceil(n/cols);return {k:k,n:n,cols:cols,rows:rows,w:cols*3.2+1.6,d:rows*3.8+2.4,color:COLORES[i%COLORES.length]}});
+  var area=islas.reduce(function(s,i){return s+(i.w+1.5)*(i.d+1.5)},0), obj=Math.max(18,Math.sqrt(area)*1.15);
+  var filas=[[]],ancho=0;islas.forEach(function(i){if(filas[filas.length-1].length&&ancho+i.w>obj){filas.push([]);ancho=0}filas[filas.length-1].push(i);ancho+=i.w+1.5});
+  var anchos=filas.map(function(f){return f.reduce(function(s,i){return s+i.w},0)+1.5*(f.length-1)}), profs=filas.map(function(f){return Math.max.apply(null,f.map(function(i){return i.d}))});
+  ROOM.w=Math.max.apply(null,anchos)+12; ROOM.d=profs.reduce(function(s,d){return s+d},0)+1.5*(filas.length-1)+10;
+  construirCuarto();
+  var z=-ROOM.d/2+4.5;
+  filas.forEach(function(f,fi){
+    var x=-anchos[fi]/2+2, pd=profs[fi];
+    f.forEach(function(isla){
+      var cx=x+isla.w/2, cz=z+isla.d/2, col=new THREE.Color(isla.color);
+      var tap=new THREE.Mesh(new THREE.PlaneGeometry(isla.w,isla.d),mat(col.getHex(),{rough:1}));tap.rotation.x=-Math.PI/2;tap.position.set(cx,.02,cz);tap.receiveShadow=true;mundo.add(tap);
+      var borde=new THREE.Mesh(new THREE.PlaneGeometry(isla.w+.5,isla.d+.5),mat(col.clone().multiplyScalar(.75).getHex()));borde.rotation.x=-Math.PI/2;borde.position.set(cx,.01,cz);mundo.add(borde);
+      var pc=(data.por_cartera||[]).filter(function(c){return c.cartera===isla.k})[0];
+      var et=etiqueta(isla.k.replace('BRADESCARD','BRADES')+(pc&&pc.ns!=null?' · '+pc.ns+'%':''),isla.color,7);et.position.set(cx,4.9,cz-isla.d/2+.4);mundo.add(et);
+      grupos[isla.k].forEach(function(a,i){var c=i%isla.cols,r=Math.floor(i/isla.cols);crearAgente(a,cx-isla.w/2+1.6+1.6+c*3.2-1.6+.0,cz-isla.d/2+2.6+r*3.8,col.clone().multiplyScalar(.8).getHex())});
+      x+=isla.w+1.5;
+    });
+    z+=pd+1.5;
+  });
+  var span=Math.max(ROOM.w,ROOM.d); ESC=span*0.62; sc.left=sc.bottom=-span;sc.right=sc.top=span;sol.shadow.camera.updateProjectionMatrix();
+  resize();
+}
+
+/* ---------- HUD con datos reales ---------- */
+function hud(d){
+  var k={};(d.kpis||[]).forEach(function(x){k[x.id]=x.valor});
+  $('kNs').textContent=k.ns!=null?String(k.ns).replace('.',',')+' %':'—';
+  $('mNs').style.width=Math.min(100,k.ns||0)+'%';$('mNs').style.background=k.ns>=95?'#3fb56b':k.ns>=90?'#f2b632':'#e5534b';
+  $('kRec').textContent=fmt(k.recibidas);$('kAt').textContent=fmt(k.atendidas);$('kTmo').textContent=mmss(k.tmo);
+}
+function ficha(i){
+  var o=agentes[i],a=o.a,c=$('card');
+  c.innerHTML='<button class="x" aria-label="Cerrar">✕</button><h3>'+(a.nombre||a.login)+'</h3><div class="sub">'+(a.campana_dominante||'')+'</div>'+
+    '<div class="row"><span>Estado ahora</span><span class="tag" style="background:'+ESTADOS[o.estado]+'">'+({libre:'Libre',llamada:'En llamada',larga:'Llamada larga',poscierre:'Poscierre',pausa:'Pausa'})[o.estado]+'</span></div>'+
+    '<div class="row"><span>Atendidas (mes)</span><span>'+fmt(a.atendidas)+'</span></div>'+
+    '<div class="row"><span>Nivel de servicio</span><span>'+(a.ns!=null?String(a.ns).replace('.',',')+' %':'—')+'</span></div>'+
+    '<div class="row"><span>TMO</span><span>'+mmss(a.tmo_seg)+'</span></div>'+
+    '<div class="row"><span>Espera promedio</span><span>'+(a.asa_seg!=null?a.asa_seg+' s':'—')+'</span></div>'+
+    '<div class="row"><span>NPS</span><span>'+(a.nps!=null?a.nps:'—')+' <small>('+fmt(a.encuestas)+' enc.)</small></span></div>'+
+    '<div class="sub" style="margin-top:6px">El estado es simulado; las cifras vienen de INTER ATC.</div>';
+  c.hidden=false;c.querySelector('.x').onclick=function(){c.hidden=true};
+  foco.set(o.g.position.x,0,o.g.position.z);zoomObj=1.9;
+}
+
+/* ---------- simulación del turno (estados animados, no son datos) ---------- */
+var minuto=9*60, vel=1, pausa=false, zoomObj=1;
+function estadoDe(o,t){var r=rnd(o.seed+Math.floor(t/7)*7919)();return r<.08?'larga':r<.55?'llamada':r<.68?'poscierre':r<.82?'pausa':'libre'}
+function pintarTV(){
+  var t=window.__tv;if(!t)return;var g=t.image.getContext('2d');var en=agentes.filter(function(o){return o.estado==='llamada'||o.estado==='larga'}).length;
+  g.fillStyle='#14213d';g.fillRect(0,0,512,256);g.fillStyle='#fff';g.font='800 40px "Baloo 2"';g.fillText('EN VIVO',24,52);
+  g.font='700 34px "Baloo 2"';g.fillStyle='#9fd8ff';g.fillText('En llamada: '+en,24,110);g.fillStyle='#7bd389';g.fillText('Libres: '+agentes.filter(function(o){return o.estado==='libre'}).length,24,160);
+  g.fillStyle='#ffd166';g.fillText('Pausa: '+agentes.filter(function(o){return o.estado==='pausa'}).length,24,210);t.needsUpdate=true;
+}
+function tick(){
+  agentes.forEach(function(o){o.estado=estadoDe(o,minuto);o.bm.color.set(ESTADOS[o.estado]);o.pantalla.material.color.set(o.estado==='pausa'?0x334455:0x9fd8ff)});
+  var h=Math.floor(minuto/60)%24,m=Math.floor(minuto%60);$('kHora').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');pintarTV();
+}
+
+/* ---------- interacción: arrastrar, rueda, clic ---------- */
+var arr=null, ray=new THREE.Raycaster(), v2=new THREE.Vector2();
+cv.addEventListener('pointerdown',function(e){arr={x:e.clientX,y:e.clientY,f:foco.clone(),mov:0}});
+addEventListener('pointermove',function(e){if(!arr)return;var dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.mov=Math.abs(dx)+Math.abs(dy);
+  var k=(cam.right-cam.left)/innerWidth/zoom;var right=new THREE.Vector3(1,0,-1).normalize(),fwd=new THREE.Vector3(-1,0,-1).normalize();
+  foco.copy(arr.f).addScaledVector(right,-dx*k).addScaledVector(fwd,dy*k*1.3)});
+addEventListener('pointerup',function(e){if(arr&&arr.mov<6){v2.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(v2,cam);var h=ray.intersectObjects(clicables)[0];if(h)ficha(h.object.userData.i)}arr=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoomObj=Math.min(3.5,Math.max(.6,zoomObj*(e.deltaY<0?1.12:1/1.12)))},{passive:false});
+$('bPausa').onclick=function(){pausa=!pausa;this.textContent=pausa?'▶ Seguir':'⏸ Pausa';this.classList.toggle('on',pausa)};
+$('bVel').onclick=function(){vel=vel===1?3:vel===3?8:1;this.textContent='⏩ x'+vel};
+$('bCentrar').onclick=function(){foco.set(0,0,0);zoomObj=1;$('card').hidden=true};
+$('bTop').onclick=function(){var top=agentes.map(function(o,i){return {i:i,n:o.a.atendidas||0}}).sort(function(a,b){return b.n-a.n})[0];if(top)ficha(top.i)};
+
+/* ---------- bucle ---------- */
+var reloj=new THREE.Clock(), acum=0;
+function loop(){
+  requestAnimationFrame(loop);var dt=Math.min(.05,reloj.getDelta()),t=reloj.elapsedTime;
+  if(!pausa&&agentes.length){acum+=dt*vel;if(acum>.5){minuto+=Math.floor(acum/.5);acum%=.5;if(minuto>=21*60)minuto=9*60;tick()}}
+  zoom+=(zoomObj-zoom)*.12;colocarCam();
+  agentes.forEach(function(o){
+    var hablando=o.estado==='llamada'||o.estado==='larga';
+    o.p.position.y=.8+Math.sin(t*2+o.fase)*.04;
+    o.cab.rotation.z=hablando?Math.sin(t*3+o.fase)*.12:0;
+    o.cab.rotation.x=o.estado==='pausa'?.35:0;
+    o.burb.position.y=3.35+Math.sin(t*3+o.fase)*.12; o.burb.scale.setScalar(o.estado==='larga'?1+Math.sin(t*8)*.15:1);
+  });
+  renderer.render(scene,cam);
+}
+
+resize();loop();
+fetch(URL,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  construir(d);hud(d);tick();
+  $('toast').textContent=(d.mes||'')+' · '+(d.por_asesor||[]).length+' asesores · datos de INTER ATC · estados animados (simulados)';
+  setTimeout(function(){$('toast').style.display='none'},6000);
+}).catch(function(e){$('toast').textContent='No se pudo cargar inter-atc.json ('+e.message+'). Recarga la página.'});
+})();
+</script>
+</body>
+</html>
