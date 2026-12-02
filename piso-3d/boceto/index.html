@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
 .meter{width:70px;height:10px;background:#f1dcc0;border-radius:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ok)}
 .bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
-.bar button{font:inherit;font-weight:700;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #d6b386;cursor:pointer;color:var(--ink)}
+.bar button{font:inherit;font-weight:700;font-size:.92rem;white-space:nowrap;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #d6b386;cursor:pointer;color:var(--ink)}
 .bar button:active{transform:translateY(3px);box-shadow:0 1px 0 #d6b386}
 .bar button.on{background:#ffe3c9;border-color:var(--accent)}
 .card{position:fixed;right:12px;top:70px;width:min(300px,calc(100% - 24px));background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 #d6b386;padding:12px 14px}
@@ -76,6 +76,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
 .fl.apoyo .c{border-color:var(--bad);background:#ffe9e7}
 .fl.top .c{border-color:#e0a13d;background:#fff6d8}
 .fl .t{display:inline-block;margin-top:2px;background:var(--bad);color:#fff;border-radius:8px;padding:0 6px;font-size:.75rem}
+.diag{position:fixed;left:50%;top:66px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:var(--paper);border:3px solid var(--edge);border-radius:20px;box-shadow:0 7px 0 #d6b386;padding:12px 16px;z-index:5}
+.diag[hidden]{display:none}
+.diag h3{margin:0;font-size:1.35rem}
+.diag .lvl{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-weight:700}
+.diag .xp{flex:1;height:12px;background:#f1dcc0;border-radius:8px;overflow:hidden}.diag .xp i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#ffd166)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{font:inherit;font-weight:700;border:3px solid var(--edge);border-radius:12px;background:#fff;padding:3px 10px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--accent);border-color:#e36d1f;color:#fff}
+.tabs button .ct{display:inline-block;min-width:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:.75rem;margin-left:4px;padding:0 5px}
+.cardq{border:3px solid var(--edge);border-radius:14px;padding:8px 10px;margin:6px 0;background:#fff;display:flex;gap:10px;align-items:flex-start}
+.cardq .ic{font-size:1.6rem;flex:none;width:36px;text-align:center}
+.cardq b{display:block;line-height:1.15}.cardq p{margin:2px 0;font-size:.9rem;line-height:1.25}
+.cardq .ev{font-size:.8rem;opacity:.75}
+.cardq .acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.cardq .acc button{font:inherit;font-size:.8rem;font-weight:700;border:2px solid var(--edge);border-radius:10px;background:#fff7ec;padding:0 8px;cursor:pointer;color:var(--ink)}
+.cardq.alta{border-color:#e5534b;background:#fff1ef}.cardq.media{border-color:#f2b632;background:#fffaf0}.cardq.ok{border-color:#3fb56b;background:#f2fbf4}
+.cardq.hecha{opacity:.55}
+.pb{height:10px;background:#f1dcc0;border-radius:6px;overflow:hidden;margin-top:4px}.pb i{display:block;height:100%}
+.sem{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.chip.sup{cursor:pointer}
 .legend{position:fixed;left:12px;bottom:12px;background:var(--paper);border:3px solid var(--edge);border-radius:14px;padding:4px 10px;font-weight:600;font-size:.85rem;box-shadow:0 4px 0 #d6b386}
 .legend span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px}
 @media (max-width:700px){.legend{display:none}.chip .meter{display:none}}
@@ -89,12 +109,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
   <div class="chip"><div><div class="k">Recibidas</div><div class="v" id="kRec">—</div></div></div>
   <div class="chip"><div><div class="k">Atendidas</div><div class="v" id="kAt">—</div></div></div>
   <div class="chip"><div><div class="k">TMO</div><div class="v" id="kTmo">—</div></div></div>
+  <div class="chip sup" id="chipSup" title="Abrir el Centro de mando"><div><div class="k">Supervisor</div><div class="v" id="kSup">Nv 1</div></div><div class="meter"><i id="mSup" style="width:0;background:#ff8a3d"></i></div></div>
   <div class="chip"><div><div class="k">Campaña</div><select id="fCampana" aria-label="Enfocar una campaña"><option value="">Todo el piso</option></select></div></div>
   <div class="chip"><div><div class="k">Reloj</div><div class="v" id="kHora">09:00</div></div></div>
 </div>
 <aside class="card" id="card" hidden></aside>
 <aside class="mis" id="mis" hidden></aside>
 <aside class="mis rank" id="rank" hidden></aside>
+<section class="diag" id="diag" hidden aria-label="Centro de mando"></section>
 <div id="formaEtq"></div>
 <div class="proy" id="proy" hidden></div>
 <div id="burbujas"></div>
@@ -105,7 +127,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#bfe6f
   <button id="bPausa">⏸ Pausa</button>
   <button id="bVel">⏩ x1</button>
   <button id="bCentrar">🎯 Centrar</button>
-  <button id="bMis">🎖 Misiones</button>
+  <button id="bDiag">🧭 Mando</button>
+  <button id="bMis">🎖 Insignias</button>
   <button id="bProy">📺 Proyección</button>
   <button id="bTop">🏆 Top del mes</button>
 </nav>
@@ -222,7 +245,7 @@ function texEmote(e){
   var t=lienzo(128,128,function(g){g.fillStyle='#fff';g.strokeStyle='#3b2f2a';g.lineWidth=6;g.beginPath();g.arc(64,58,48,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(52,102);g.lineTo(64,124);g.lineTo(76,102);g.fill();g.font='56px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3b2f2a';g.fillText(e,64,62)});
   _emo[e]=t;return t;
 }
-function emote(o,e,dur){if(o.forma||!o.g.visible)return;o.emo.material.map=texEmote(e);o.emo.material.needsUpdate=true;o.emo.visible=true;o.emoT=reloj.elapsedTime;o.emoDur=dur||2.2}
+function emote(o,e,dur){if(!o.g.visible)return;o.emo.material.map=texEmote(e);o.emo.material.needsUpdate=true;o.emo.visible=true;o.emoT=reloj.elapsedTime;o.emoDur=dur||2.2}
 var geoBrazo=new THREE.CylinderGeometry(.13,.12,.75,8);geoBrazo.translate(0,-.36,0);
 var geoMano=new THREE.SphereGeometry(.15,8,6);geoMano.translate(0,-.76,0);
 
@@ -255,7 +278,7 @@ function crearAgente(a,x,z,colorZona){
   var proxy=new THREE.Mesh(new THREE.BoxGeometry(2.4,4,2.4),new THREE.MeshBasicMaterial({visible:false}));proxy.position.y=2;proxy.userData.i=agentes.length;g.add(proxy);clicables.push(proxy);
   var med=new THREE.Sprite(new THREE.SpriteMaterial({map:texMedalla(0),depthTest:false}));med.scale.set(1,1,1);med.position.set(.95,3.35,.45);med.renderOrder=11;g.add(med);
   var flecha=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,4),new THREE.MeshBasicMaterial({color:0xff8a3d}));flecha.rotation.x=Math.PI;flecha.position.set(0,5.3,.45);flecha.visible=false;g.add(flecha);
-  var emo=new THREE.Sprite(new THREE.SpriteMaterial({map:texEmote('💬'),depthTest:false}));emo.scale.set(1.3,1.3,1);emo.position.set(-.9,3.9,.45);emo.renderOrder=12;emo.visible=false;g.add(emo);
+  var emo=new THREE.Sprite(new THREE.SpriteMaterial({map:texEmote('💬'),depthTest:false}));emo.scale.set(1.3,1.3,1);emo.position.set(-.9,3.1,0);emo.renderOrder=12;emo.visible=false;p.add(emo);
   agentes.push({emo:emo,caraM:caraM,brazos:brazos,cara:'feliz',salto:-9,walk:null,isla:null,vecinos:[],med:med,flecha:flecha,a:a,g:g,p:p,cab:cab,burb:burb,bm:bm,pantalla:pantalla,fase:r()*6.28,seed:hash(a.login||a.nombre||String(agentes.length))});
 }
 
@@ -328,7 +351,7 @@ function insigniasHtml(a){return '<div class="ins">'+MISIONES.map(function(m){re
 function aplicarMedallas(){calcUmbrales();agentes.forEach(function(o){o.logros=logros(o.a).length;o.med.material.map=texMedalla(o.logros);o.med.material.needsUpdate=true})}
 function panelMisiones(){
   var p=$('mis'),n=agentes.length;
-  var h='<button class="x" aria-label="Cerrar" style="position:absolute;right:16px;margin-top:-4px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer">✕</button><h3>🎖 Misiones del mes</h3><div class="sub" style="opacity:.7;font-size:.9rem">Cada misión cumplida da una insignia. Se calculan con las cifras reales del mes.</div>';
+  var h='<button class="x" aria-label="Cerrar" style="position:absolute;right:16px;margin-top:-4px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer">✕</button><h3>🎖 Insignias de los asesores</h3><div class="sub" style="opacity:.7;font-size:.9rem">Cada misión cumplida da una insignia. Se calculan con las cifras reales del mes.</div>';
   MISIONES.forEach(function(m){var c=agentes.filter(function(o){return m.ok(o.a)}).length;h+='<div class="mi"><div class="ic">'+m.ic+'</div><div><b>'+m.nom+'</b><small>'+m.desc+'</small></div><div class="n">'+c+' / '+n+'</div></div>'});
   var top=agentes.slice().sort(function(a,b){return b.logros-a.logros||(b.a.atendidas||0)-(a.a.atendidas||0)}).slice(0,5);
   h+='<div class="mi" style="display:block"><b>🏅 Más insignias</b>'+top.map(function(o){return '<div style="display:flex;justify-content:space-between;gap:8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(o.a.nombre||o.a.login)+'</span><span style="white-space:nowrap;flex:none;color:#e0a13d">'+'★'.repeat(o.logros)+' <b style="color:#3b2f2a">'+o.logros+'</b></span></div>'}).join('')+'</div>';
@@ -435,9 +458,26 @@ var BROMAS=[
   ['¿Y si cantamos el guion?','Primero cierra tu poscierre, artista 🎤'],
   ['Hoy vengo bien inspirado','Se nota, hasta peinado traes 💇']
 ];
+/* Bromas de la fila (cuando el supervisor los "forma") */
+var BROMAS_FILA=[
+  ['¿Por qué nos formaron?','Foto grupal, sonríe 📸'],
+  ['¿Yo voy antes que tú?','Por esta vez… no te acostumbres 😏'],
+  ['Me siento en el pase de lista','¡Presente! 🙋'],
+  ['¿Y si nos cambian el orden?','Yo ya estoy entrenando para subir 💪'],
+  ['Hazte para allá, no salgo en la foto','La cámara ya te vio 👀'],
+  ['El primero invita los tacos','¡Escuché tacos! 🌮'],
+  ['Mañana te alcanzo en el ranking','Te espero arriba ☝️'],
+  ['¿Nos van a dar premio?','La insignia ya es el premio ⭐']
+];
 var charlas=[], burbujasEl=document.getElementById('burbujas'), sigCharla=4;
 function libre(o){return o.estado!=='llamada'&&o.estado!=='larga'&&!o.walk&&!o.charla&&!o.forma&&o.g.visible}
+function enFila(o){return o.forma&&o.forma.t>=1&&!o.charla}
 function iniciarCharla(){
+  if(enfoque.camp){ /* formados: platican con el de al lado */
+    var L=enfoque.lista,pares=[];for(var i=0;i<L.length-1;i++)if(enFila(L[i])&&enFila(L[i+1])&&Math.floor(L[i].forma.i/99)===0)pares.push([L[i],L[i+1]]);
+    if(!pares.length)return;var pr=pares[Math.floor(Math.random()*pares.length)];
+    var fb=BROMAS_FILA.concat(BROMAS),br=fb[Math.floor(Math.random()*fb.length)],c={a:pr[0],b:pr[1],br:br,t:0};pr[0].charla=pr[1].charla=c;charlas.push(c);return;
+  }
   var cand=agentes.filter(function(o){return libre(o)&&o.vecinos.some(libre)});
   if(!cand.length)return;
   var a=cand[Math.floor(Math.random()*cand.length)], vs=a.vecinos.filter(libre), b=vs[Math.floor(Math.random()*vs.length)];
@@ -445,7 +485,7 @@ function iniciarCharla(){
 }
 function burbuja(o,txt){var d=document.createElement('div');d.className='habla';d.textContent=txt;burbujasEl.appendChild(d);d._o=o;return d}
 function actualizarCharlas(dt){
-  sigCharla-=dt; if(sigCharla<=0&&charlas.length<3&&!pausa){iniciarCharla();sigCharla=3+Math.random()*4}
+  sigCharla-=dt; if(sigCharla<=0&&charlas.length<(enfoque.camp?2:3)&&!pausa){iniciarCharla();sigCharla=(enfoque.camp?2.5:3)+Math.random()*4}
   charlas=charlas.filter(function(c){
     c.t+=dt;
     if(c.t>0&&!c.e1){c.e1=burbuja(c.a,c.br[0])}
@@ -456,7 +496,7 @@ function actualizarCharlas(dt){
   });
   var v=new THREE.Vector3();
   Array.prototype.forEach.call(burbujasEl.children,function(d){
-    var o=d._o;v.set(0,4.7,.45);o.g.localToWorld(v);v.project(cam);
+    var o=d._o;v.set(0,o.forma?4.6:3.9,0);o.p.localToWorld(v);v.project(cam);
     var vis=Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;d.style.display=vis?'':'none';
     d.style.left=((v.x+1)/2*innerWidth)+'px';d.style.top=((1-v.y)/2*innerHeight)+'px';
   });
@@ -491,6 +531,7 @@ function armarTips(d){
   var cuenta=function(id){return agentes.filter(function(o){return MISIONES.filter(function(m){return m.id===id})[0].ok(o.a)}).length};
   TIPS.push(['Misión poco común','Solo '+cuenta('trf')+' asesores tienen "Lo resuelvo yo" (transferencias ≤ 5 %). ¿Te animas a ganarla?']);
   TIPS.push(['Misión: Cliente feliz','NPS de 50 o más con 5+ encuestas. Hoy la tienen '+cuenta('nps')+'. Sonreír se escucha por teléfono 😊']);
+  setTimeout(function(){DATA=d;dolores().slice(0,3).forEach(function(x){TIPS.push(['Alerta: '+x.t,x.p+' Ábrela en 🧭 Centro de mando.'])})},0);
   for(var i=TIPS.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=TIPS[i];TIPS[i]=TIPS[j];TIPS[j]=x}
 }
 function mostrarTip(){if(!TIPS.length||proy.on||enfoque.camp)return;var t=TIPS[tipI%TIPS.length];tipI++;$('coachT').textContent='Tip del coach · '+t[0];$('coachTxt').textContent=t[1];var c=$('coach');c.hidden=true;void c.offsetWidth;c.hidden=false;$('toast').style.display='none'}
@@ -509,6 +550,8 @@ var METRICAS={
   tmo:{nom:'TMO',mejor:'bajo',v:function(a){return a.tmo_seg||null},f:mmss},
   asa:{nom:'Espera',mejor:'bajo',v:function(a){return a.asa_seg},f:function(v){return v+' s'}},
   nps:{nom:'NPS',mejor:'alto',v:function(a){return (a.encuestas||0)>=5?a.nps:null},f:function(v){return (v>0?'+':'')+n1(v)}},
+  fcr:{nom:'FCR',mejor:'alto',v:function(a){return (a.fcrN||0)>=5?a.fcr:null},f:function(v){return n1(v)+' %'}},
+  trf:{nom:'Transfer.',mejor:'bajo',v:function(a){return a.pct_transferencias},f:function(v){return n1(v)+' %'}},
   ins:{nom:'Insignias',mejor:'alto',v:function(a){return logros(a).length},f:function(v){return '★ '+v}}
 };
 var enfoque={camp:'',met:'ns',lista:[]};
@@ -564,6 +607,7 @@ function panelRanking(){
   var apoyo=l.filter(function(o){return o._apoyo}).length;
   var h='<button class="x" aria-label="Cerrar" style="position:absolute;right:16px;margin-top:-4px;border:0;background:none;font:inherit;font-size:1.3rem;cursor:pointer">✕</button><h3>'+enfoque.camp+'</h3><div class="sub" style="opacity:.75;font-size:.9rem">'+l.length+' asesores · ordenados por '+M.nom+' ('+(M.mejor==='alto'?'mayor':'menor')+' es mejor) · '+apoyo+' necesitan apoyo</div><div class="met">'+
     Object.keys(METRICAS).map(function(k){return '<button data-m="'+k+'" class="'+(k===enfoque.met?'on':'')+'">'+METRICAS[k].nom+'</button>'}).join('')+'</div>';
+  var sinDato=l.filter(function(o){return o._v==null}).length;if(sinDato>l.length/2)h+='<div class="sub" style="font-weight:700;color:#b7791f;margin-bottom:4px">⚠ '+sinDato+' de '+l.length+' aún no tienen suficientes datos de '+M.nom+' este mes ("—").</div>';
   l.forEach(function(o,i){h+='<div class="rk'+(o._apoyo?' apoyo':'')+(o._top?' top':'')+(o._chica?' chica':'')+'" data-i="'+agentes.indexOf(o)+'"><span class="pos">'+(i+1)+'</span><span class="nm">'+(o.a.nombre||o.a.login)+'</span><span class="vl">'+(o._v==null?'—':M.f(o._v))+(o._apoyo?' 🆘':'')+'</span></div>'});
   h+='<div class="sub" style="opacity:.7;font-size:.8rem;margin-top:6px">🆘 = 25 % más bajo de la campaña en esta métrica, o NS por debajo de la meta de 90 % (al ordenar por NS). Con menos de 10 atendidas no se califica.</div>';
   p.innerHTML=h;p.hidden=false;
@@ -577,14 +621,147 @@ function moverFormacion(dt,t){
   agentes.forEach(function(o){if(!o.forma)return;var f=o.forma;f.t=Math.min(1,f.t+dt*.6);
     var u=f.t*f.t*(3-2*f.t);o.p.position.lerpVectors(f.de,f.a,u);
     if(f.t<1){o.p.position.y=.0+Math.abs(Math.sin(t*9))*.18;o.p.rotation.y=Math.atan2(f.a.x-f.de.x,f.a.z-f.de.z)+Math.PI;o.brazos[0].rotation.x=Math.sin(t*9)*.6;o.brazos[1].rotation.x=-Math.sin(t*9)*.6}
-    else{o.p.position.y=Math.sin(t*2+o.fase)*.04;o.p.rotation.y=Math.PI/4; /* de frente a la cámara */
-      if(o._top){o.brazos[0].rotation.set(2.8,0,-.3);o.brazos[1].rotation.set(2.8,0,.3)}else{o.brazos[0].rotation.set(.15,0,0);o.brazos[1].rotation.set(.15,0,0)}}
+    else{
+      /* en la fila NO están quietos: se balancean, voltean, se estiran, saludan y platican */
+      var B=o.brazos,k=o._apoyo?'concentrado':'feliz',mira=Math.sin(t*.7+o.fase*3)*.35,sj=t-(o.salto||-9),sy=sj<.6?Math.sin(sj/.6*Math.PI)*.5:0;
+      o.p.position.y=Math.abs(Math.sin(t*2.2+o.fase))*.06+sy;o.p.rotation.y=Math.PI/4+Math.sin(t*.9+o.fase)*.12;
+      var tic=Math.sin(t*.45+o.fase*5);
+      if(o._top&&tic>0){B[0].rotation.set(2.8,0,-.3);B[1].rotation.set(2.8,0,.3);k='risa'}
+      else if(tic>.93){B[0].rotation.set(3,0,-.2);B[1].rotation.set(3,0,.2);k='cansado'}          /* se estira */
+      else if(tic<-.93){B[0].rotation.set(.15,0,0);B[1].rotation.set(2.6+Math.sin(t*10)*.3,0,.4)} /* saluda */
+      else{B[0].rotation.set(.15+Math.sin(t*1.3+o.fase)*.08,0,0);B[1].rotation.set(.15+Math.cos(t*1.2+o.fase)*.08,0,0)}
+      if(o.charla){var otro=o.charla.a===o?o.charla.b:o.charla.a;mira=(otro.forma.i>o.forma.i?1:-1)*.75;k=Math.sin(t*8)>0?'habla':'feliz'}
+      if(t-(o.risa||-9)<1.6){k='risa';o.p.position.y+=Math.abs(Math.sin(t*14))*.08}
+      o.cab.rotation.y+=(mira-o.cab.rotation.y)*.12;o.cab.rotation.x=0;o.cab.rotation.z=Math.sin(t*1.1+o.fase)*.06;
+      if(k!==o.cara){o.cara=k;o.caraM.map=texCara(k);o.caraM.needsUpdate=true}
+      if(!o.emo.visible&&Math.random()<dt*.05)emote(o,o._apoyo?['😓','🤔','📚'][Math.floor(Math.random()*3)]:o._top?['😎','🏆','💪'][Math.floor(Math.random()*3)]:['🙂','👀','🤭','✌️'][Math.floor(Math.random()*4)],2);
+      if(Math.random()<dt*.03)o.salto=t;
+    }
   });
   var cont=$('formaEtq');
   Array.prototype.forEach.call(cont.children,function(d){var o=d._o;v.set(0,3.1,0);o.p.localToWorld(v);v.project(cam);
     var vis=Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;d.style.display=vis?'':'none';d.style.left=((v.x+1)/2*innerWidth)+'px';d.style.top=((1-v.y)/2*innerHeight)+'px'});
 }
 $('fCampana').onchange=function(){enfocarCampana(this.value)};
+
+/* ================= CENTRO DE MANDO DEL SUPERVISOR =================
+   Juego para quien usa el tablero. Todo sale del JSON de INTER ATC y de
+   las metas del GLOSARIO de TABLERO INTER (NS meta 90 / verde 95; abandono
+   >5 s verde ≤5 rojo >10; ASA verde ≤20 s). Donde el libro no fija meta
+   (TMO, FCR, NPS) se compara contra el mes anterior o se dice
+   "referencia propuesta". XP: misión del equipo cumplida = 100, alerta
+   revisada = 25 (guardado en este navegador). */
+var DATA=null, MANDO={tab:'duele'};
+function numNps(x){if(x==null)return null;if(typeof x==='number')return x;var v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v}
+function guardado(){try{return JSON.parse(localStorage.getItem('piso.mando.'+(DATA&&DATA.mes))||'{}')}catch(e){return {}}}
+function guardar(g){try{localStorage.setItem('piso.mando.'+(DATA&&DATA.mes),JSON.stringify(g))}catch(e){}}
+function percentil(arr,q){var a=arr.filter(function(x){return x!=null}).sort(function(x,y){return x-y});return a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null}
+
+/* --- quién necesita apoyo: banderas en varias métricas --- */
+function banderas(o){
+  var a=o.a,f=[];if((a.atendidas||0)<10)return f;
+  var pares=agentes.filter(function(q){return q.isla===o.isla&&(q.a.atendidas||0)>=10});
+  var p75tmo=percentil(pares.map(function(q){return q.a.tmo_seg}),.75);
+  if(a.ns!=null&&a.ns<90)f.push('NS '+n1(a.ns)+' % (meta 90)');
+  if(pares.length>=4&&a.tmo_seg&&p75tmo&&a.tmo_seg>p75tmo*1.1)f.push('TMO '+mmss(a.tmo_seg)+' (alto en su campaña)');
+  if(a.pct_transferencias!=null&&a.pct_transferencias>30)f.push('transfiere '+n1(a.pct_transferencias)+' %');
+  if((a.encuestas||0)>=5&&a.nps!=null&&a.nps<0)f.push('NPS '+n1(a.nps)+' ('+a.encuestas+' enc.)');
+  if((a.fcrN||0)>=5&&a.fcr!=null&&a.fcr<30)f.push('FCR '+n1(a.fcr)+' %');
+  return f;
+}
+/* --- mentores: buenas prácticas probadas con volumen --- */
+function esMentor(o){var a=o.a,med=percentil(agentes.map(function(q){return q.a.atendidas}),.5);return (a.atendidas||0)>=Math.max(10,med)&&logros(a).length>=4&&!banderas(o).length}
+
+function dolores(){
+  var d=DATA,ex=d.extras||{},out=[],pc=d.por_cartera||[],ps=d.por_cartera_semana||[];
+  ps.filter(function(c){return c.recibidas>=30&&c.ns<95}).forEach(function(c){out.push({id:'ns-'+c.cartera,sev:c.ns<90?'alta':'media',ic:'⏱',t:c.cartera+': NS de la semana en '+n1(c.ns)+' %',p:'Debajo del verde (95 %)'+(c.ns<90?' y de la meta (90 %)':'')+'. '+c.demoradas+' llamadas esperaron más de 20 s.',ev:'Semana '+(d.semana?d.semana.etiqueta:'')+' · '+c.recibidas+' recibidas',camp:c.cartera,met:'ns'})});
+  pc.filter(function(c){return c.fcr!=null&&c.fcrN>=20&&c.fcr<50}).forEach(function(c){out.push({id:'fcr-'+c.cartera,sev:c.fcr<35?'alta':'media',ic:'🔁',t:c.cartera+': solo '+n1(c.fcr)+' % se resuelve a la primera',p:'Muchos clientes tienen que volver a llamar. Revisa con el equipo los motivos más comunes y el cierre de la llamada.',ev:'FCR del mes con '+c.fcrN+' respuestas · referencia propuesta 60 %',camp:c.cartera,met:'fcr'})});
+  pc.filter(function(c){var v=numNps(c.nps);return v!=null&&c.encuestas>=20&&v<0}).forEach(function(c){out.push({id:'nps-'+c.cartera,sev:'alta',ic:'😟',t:c.cartera+': NPS negativo ('+c.nps+')',p:'Hay más detractores que promotores. Escucha llamadas de los asesores con NPS más bajo.',ev:c.encuestas+' encuestas en el mes',camp:c.cartera,met:'nps'})});
+  var tmoG=(d.kpis||[]).filter(function(k){return k.id==='tmo'})[0];
+  if(tmoG)pc.filter(function(c){return c.atendidas>=30&&c.tmo_segundos>tmoG.valor*1.15}).forEach(function(c){out.push({id:'tmo-'+c.cartera,sev:'media',ic:'⏳',t:c.cartera+': TMO de '+mmss(c.tmo_segundos),p:'Está '+Math.round((c.tmo_segundos/tmoG.valor-1)*100)+' % arriba del TMO general ('+mmss(tmoG.valor)+'). Revisa a quién se le alargan las llamadas.',ev:c.atendidas+' atendidas',camp:c.cartera,met:'tmo'})});
+  var tc=ex.tmo_componentes_segundos;if(tc){var tot=tc.pendiente+tc.conversacion+tc.espera_en_llamada+tc.poscierre,pe=tc.espera_en_llamada/tot;if(pe>.06)out.push({id:'espera',sev:pe>.1?'alta':'media',ic:'⏸',t:'Clientes en espera: '+tc.espera_en_llamada+' s por llamada',p:'Es el '+Math.round(pe*100)+' % del TMO. Las esperas largas suelen ser dudas del proceso: un repaso de guion puede quitarlas.',ev:'Composición del TMO del mes'})}
+  var trf=agentes.filter(function(o){return (o.a.atendidas||0)>=10&&o.a.pct_transferencias>30});
+  if(trf.length)out.push({id:'trf',sev:trf.length>=8?'alta':'media',ic:'↪',t:trf.length+' asesores transfieren más del 30 % de sus llamadas',p:'Puede ser falta de permisos o de conocimiento. Quiénes: '+trf.slice(0,6).map(function(o){return (o.a.nombre||o.a.login).split(' ')[0]}).join(', ')+(trf.length>6?'…':'')+'.',ev:'Con 10+ atendidas en el mes · "Ver equipo" abre la campaña con más casos',camp:(function(){var c={};trf.forEach(function(o){c[o.isla]=(c[o.isla]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0]})(),met:'trf'});
+  var rank={alta:0,media:1};out.sort(function(a,b){return rank[a.sev]-rank[b.sev]});
+  return out;
+}
+function kpisRiesgo(){
+  var d=DATA,ex=d.extras||{},k={};(d.kpis||[]).forEach(function(x){k[x.id]=x.valor});
+  var sm=d.serie_mensual||[],prev=sm.length>1?sm[sm.length-2]:null,out=[];
+  function f(nom,val,txt,estado,meta,nota){out.push({nom:nom,val:val,txt:txt,estado:estado,meta:meta,nota:nota})}
+  f('Nivel de servicio',k.ns,n1(k.ns)+' %',k.ns>=95?'ok':k.ns>=90?'vigilar':'riesgo','Meta 90 % · verde ≥ 95 %',prev?'Mes anterior '+n1(prev.ns)+' %':'');
+  f('Abandono > 5 s',k.abandono,n1(k.abandono)+' %',k.abandono<=5?'ok':k.abandono<=10?'vigilar':'riesgo','Verde ≤ 5 % · rojo > 10 %',prev?'Mes anterior '+n1(prev.abandono_gt5)+' %':'');
+  f('Espera (ASA)',ex.asa_segundos,ex.asa_segundos+' s',ex.asa_segundos<=20?'ok':ex.asa_segundos<=30?'vigilar':'riesgo','Verde ≤ 20 s',prev?'Mes anterior '+prev.asa_segundos+' s':'');
+  if(prev&&k.tmo){var dt=(k.tmo/prev.tmo_segundos-1)*100;f('TMO',k.tmo,mmss(k.tmo),dt<=5?'ok':dt<=15?'vigilar':'riesgo','Sin meta en el libro: se compara con el mes anterior',(dt>=0?'+':'')+n1(dt)+' % vs '+mmss(prev.tmo_segundos))}
+  var npsS=d.semana?numNps(d.semana.nps):null,npsP=prev?numNps(prev.nps):null;
+  if(npsS!=null&&npsP!=null)f('NPS (semana)',npsS,d.semana.nps,npsS>=npsP?'ok':npsS>=npsP-5?'vigilar':'riesgo','Sin meta en el libro: contra el mes anterior','Mes anterior '+prev.nps);
+  if(ex.fcr!=null)f('FCR',ex.fcr,n1(ex.fcr)+' %',ex.fcr>=60?'ok':ex.fcr>=50?'vigilar':'riesgo','Referencia propuesta 60 %','');
+  var dias=d.mes?(new Date(d.actualizadoISO).getDate()):null;
+  return {lista:out,nota:d.mesEnCurso&&dias&&dias<=7?'⚠ El mes lleva '+dias+' día(s): las cifras aún se mueven mucho.':''};
+}
+function misionesEquipo(){
+  var d=DATA,ex=d.extras||{},k={};(d.kpis||[]).forEach(function(x){k[x.id]=x.valor});
+  var pc=(d.por_cartera||[]).filter(function(c){return c.recibidas>=30}),n=agentes.length;
+  var conApoyo=agentes.filter(function(o){return banderas(o).length}).length,con3=agentes.filter(function(o){return logros(o.a).length>=3}).length;
+  var sm=d.serie_mensual||[],prev=sm.length>1?sm[sm.length-2]:null,npsS=d.semana?numNps(d.semana.nps):null;
+  return [
+    {ic:'⏱',t:'Cumplir la meta de NS (90 %)',v:k.ns,meta:90,txt:n1(k.ns)+' % / 90 %',ok:k.ns>=90,pr:Math.min(1,k.ns/90)},
+    {ic:'🟢',t:'Todas las carteras grandes en verde (NS ≥ 95 %)',txt:pc.filter(function(c){return c.ns>=95}).length+' / '+pc.length+' carteras',ok:pc.every(function(c){return c.ns>=95}),pr:pc.length?pc.filter(function(c){return c.ns>=95}).length/pc.length:0},
+    {ic:'📵',t:'Abandono > 5 s en 5 % o menos',txt:n1(k.abandono)+' %',ok:k.abandono<=5,pr:k.abandono<=5?1:Math.max(0,1-(k.abandono-5)/5)},
+    {ic:'⚡',t:'Contestar en 20 s o menos en promedio',txt:ex.asa_segundos+' s',ok:ex.asa_segundos<=20,pr:Math.min(1,20/Math.max(1,ex.asa_segundos))},
+    {ic:'😊',t:'NPS de la semana igual o mejor que el mes pasado',txt:(d.semana?d.semana.nps:'—')+' vs '+(prev?prev.nps:'—'),ok:npsS!=null&&prev&&npsS>=numNps(prev.nps),pr:npsS!=null&&prev?Math.max(0,Math.min(1,(npsS+100)/(numNps(prev.nps)+100))):0},
+    {ic:'🤝',t:'Máximo 10 % del equipo necesitando apoyo',txt:conApoyo+' de '+n+' ('+Math.round(conApoyo/n*100)+' %)',ok:conApoyo/n<=.1,pr:Math.max(0,Math.min(1,.1/Math.max(.001,conApoyo/n)))},
+    {ic:'⭐',t:'La mitad del equipo con 3+ insignias',txt:con3+' de '+n,ok:con3>=n/2,pr:Math.min(1,con3/(n/2))}
+  ];
+}
+var NIVELES=['Novato','Analista','Capitán','Estratega','Leyenda'];
+function xp(){var g=guardado(),m=misionesEquipo().filter(function(x){return x.ok}).length;return m*100+Object.keys(g).length*25}
+function pintarNivel(){var x=xp(),nv=Math.min(NIVELES.length-1,Math.floor(x/300));$('kSup').textContent='Nv '+(nv+1)+' · '+NIVELES[nv];$('mSup').style.width=(nv===NIVELES.length-1?100:(x%300)/3)+'%';return {x:x,nv:nv}}
+function sem(e){return '<span class="sem" style="background:'+(e==='ok'?'#3fb56b':e==='vigilar'?'#f2b632':'#e5534b')+'"></span>'}
+function abrirMando(tab){
+  if(!DATA)return;if(tab)MANDO.tab=tab;if(proy.on)setProy(false);
+  var p=$('diag'),g=guardado(),L=pintarNivel(),D=dolores(),K=kpisRiesgo(),M=misionesEquipo();
+  var apoyo=agentes.filter(function(o){return banderas(o).length}).sort(function(a,b){return banderas(b).length-banderas(a).length||(b.a.atendidas||0)-(a.a.atendidas||0)});
+  var mentores=agentes.filter(esMentor).sort(function(a,b){return logros(b.a).length-logros(a.a).length||(b.a.atendidas||0)-(a.a.atendidas||0)});
+  var pend=D.filter(function(x){return !g[x.id]}).length,riesgo=K.lista.filter(function(x){return x.estado!=='ok'}).length;
+  var h='<button class="x" aria-label="Cerrar" style="position:absolute;right:18px;border:0;background:none;font:inherit;font-size:1.4rem;cursor:pointer">✕</button><h3>🧭 Centro de mando</h3>'+
+    '<div class="lvl">Supervisor nivel '+(L.nv+1)+' · '+NIVELES[L.nv]+'<div class="xp"><i style="width:'+(L.nv===NIVELES.length-1?100:(L.x%300)/3)+'%"></i></div>'+L.x+' XP</div>'+
+    '<div class="tabs">'+[['duele','🔥 ¿Qué le duele?',pend],['confia','🤝 En quién confiar',0],['apoyo','🆘 Quién necesita apoyo',apoyo.length],['misiones','🎯 Misiones del mes',M.filter(function(x){return !x.ok}).length],['kpis','📉 KPIs en riesgo',riesgo]].map(function(t){return '<button data-tab="'+t[0]+'" class="'+(MANDO.tab===t[0]?'on':'')+'">'+t[1]+(t[2]?'<span class="ct">'+t[2]+'</span>':'')+'</button>'}).join('')+'</div>';
+  if(MANDO.tab==='duele'){
+    h+='<p style="margin:0 0 4px;opacity:.8">Lo que más le pega a la operación, de lo más grave a lo menos. Marca "Revisado" cuando lo atiendas: +25 XP.</p>';
+    if(!D.length)h+='<div class="cardq ok"><div class="ic">🎉</div><div><b>Nada urgente</b><p>No hay alertas con los datos de hoy.</p></div></div>';
+    D.forEach(function(x){h+='<div class="cardq '+x.sev+(g[x.id]?' hecha':'')+'"><div class="ic">'+x.ic+'</div><div><b>'+(x.sev==='alta'?'🔥 ':'⚠ ')+x.t+'</b><p>'+x.p+'</p><div class="ev">'+x.ev+'</div><div class="acc">'+(x.camp?'<button data-ver="'+x.camp+'" data-met="'+x.met+'">👀 Ver equipo</button>':'')+'<button data-rev="'+x.id+'">'+(g[x.id]?'↩ Deshacer':'✔ Revisado (+25 XP)')+'</button></div></div></div>'});
+  }
+  if(MANDO.tab==='confia'){
+    h+='<p style="margin:0 0 4px;opacity:.8">Mentores: buen volumen, 4+ insignias y ninguna alerta. Son tu apoyo para capacitar y cubrir.</p>';
+    if(!mentores.length)h+='<div class="cardq"><div class="ic">🔎</div><div><b>Aún no hay mentores claros</b><p>Con más días de datos aparecerán.</p></div></div>';
+    mentores.slice(0,10).forEach(function(o){var a=o.a;h+='<div class="cardq ok"><div class="ic">🦸</div><div><b>'+(a.nombre||a.login)+' · '+a.campana_dominante+'</b><p>'+logros(a).map(function(m){return m.ic+' '+m.nom}).join(' · ')+'</p><div class="ev">'+fmt(a.atendidas)+' atendidas · NS '+n1(a.ns)+' % · TMO '+mmss(a.tmo_seg)+'</div><div class="acc"><button data-ficha="'+agentes.indexOf(o)+'">Ver ficha</button></div></div></div>'});
+    var duplas=[];apoyo.forEach(function(o){var m=mentores.filter(function(q){return q.isla===o.isla})[0];if(m)duplas.push([m,o])});
+    if(duplas.length){h+='<h4 style="margin:10px 0 2px">🤝 Duplas sugeridas (misma campaña)</h4>';duplas.slice(0,8).forEach(function(dp){h+='<div class="cardq"><div class="ic">🧑‍🏫</div><div><b>'+(dp[0].a.nombre||dp[0].a.login).split(' ')[0]+' acompaña a '+(dp[1].a.nombre||dp[1].a.login).split(' ')[0]+'</b><p>'+dp[1].a.campana_dominante+' · a reforzar: '+banderas(dp[1]).join(', ')+'</p></div></div>'})}
+  }
+  if(MANDO.tab==='apoyo'){
+    h+='<p style="margin:0 0 4px;opacity:.8">Asesores con 10+ atendidas y al menos una alerta: NS < 90 %, TMO alto en su campaña, transferencias > 30 %, NPS negativo o FCR < 30 %.</p>';
+    if(!apoyo.length)h+='<div class="cardq ok"><div class="ic">💪</div><div><b>Todo el equipo sin alertas</b></div></div>';
+    apoyo.slice(0,15).forEach(function(o){var b=banderas(o),a=o.a;h+='<div class="cardq '+(b.length>=2?'alta':'media')+'"><div class="ic">'+(b.length>=2?'🆘':'⚠')+'</div><div><b>'+(a.nombre||a.login)+' · '+a.campana_dominante+'</b><p>'+b.join(' · ')+'</p><div class="acc"><button data-ficha="'+agentes.indexOf(o)+'">Ver ficha</button><button data-ver="'+o.isla+'" data-met="ns">Ver su campaña</button></div></div></div>'});
+  }
+  if(MANDO.tab==='misiones'){
+    h+='<p style="margin:0 0 4px;opacity:.8">Misiones del equipo para este mes. Cada una cumplida: +100 XP.</p>';
+    M.forEach(function(m){h+='<div class="cardq '+(m.ok?'ok':'media')+'"><div class="ic">'+m.ic+'</div><div style="flex:1"><b>'+(m.ok?'✅ ':'')+m.t+'</b><div class="ev">'+m.txt+'</div><div class="pb"><i style="width:'+Math.round(m.pr*100)+'%;background:'+(m.ok?'#3fb56b':'#f2b632')+'"></i></div></div></div>'});
+  }
+  if(MANDO.tab==='kpis'){
+    if(K.nota)h+='<p style="margin:0 0 4px;font-weight:700;color:#b7791f">'+K.nota+'</p>';
+    K.lista.forEach(function(x){h+='<div class="cardq '+(x.estado==='ok'?'ok':x.estado==='vigilar'?'media':'alta')+'"><div class="ic">'+(x.estado==='ok'?'✅':x.estado==='vigilar'?'👀':'🚨')+'</div><div style="flex:1"><b>'+sem(x.estado)+x.nom+': '+x.txt+'</b><div class="ev">'+x.meta+(x.nota?' · '+x.nota:'')+'</div></div></div>'});
+  }
+  p.innerHTML=h;p.hidden=false;
+  p.querySelector('.x').onclick=function(){p.hidden=true};
+  Array.prototype.forEach.call(p.querySelectorAll('[data-tab]'),function(b){b.onclick=function(){abrirMando(b.getAttribute('data-tab'))}});
+  Array.prototype.forEach.call(p.querySelectorAll('[data-rev]'),function(b){b.onclick=function(){var g=guardado(),id=b.getAttribute('data-rev');if(g[id])delete g[id];else g[id]=1;guardar(g);var antes=L.nv;abrirMando();var ahora=pintarNivel().nv;if(ahora>antes)celebrarNivel(ahora)}});
+  Array.prototype.forEach.call(p.querySelectorAll('[data-ver]'),function(b){b.onclick=function(){p.hidden=true;enfoque.met=b.getAttribute('data-met')||'ns';enfocarCampana(b.getAttribute('data-ver'))}});
+  Array.prototype.forEach.call(p.querySelectorAll('[data-ficha]'),function(b){b.onclick=function(){p.hidden=true;ficha(+b.getAttribute('data-ficha'))}});
+}
+function celebrarNivel(nv){$('toast').style.display='';$('toast').textContent='🎉 ¡Subiste a supervisor nivel '+(nv+1)+' · '+NIVELES[nv]+'!';agentes.forEach(function(o){if(o.g.visible&&Math.random()<.5){o.salto=reloj.elapsedTime;emote(o,'🎉',2)}});setTimeout(function(){$('toast').style.display='none'},4000)}
+$('bDiag').onclick=function(){var p=$('diag');if(!p.hidden){p.hidden=true;return}$('mis').hidden=true;abrirMando()};
+$('chipSup').onclick=function(){abrirMando()};
 
 /* ---------- interacción: arrastrar, rueda, clic ---------- */
 var arr=null, ray=new THREE.Raycaster(), v2=new THREE.Vector2();
@@ -615,7 +792,8 @@ function loop(){
   agentes.forEach(function(o){
     var hablando=o.estado==='llamada'||o.estado==='larga', B=o.brazos, k='feliz';
     /* caminata al café y regreso */
-    if(o.forma||!o.g.visible){if(o.forma){var kk=o._apoyo?'concentrado':o._top?'risa':'feliz';if(kk!==o.cara){o.cara=kk;o.caraM.map=texCara(kk);o.caraM.needsUpdate=true}o.cab.rotation.set(0,0,0)}return}
+    if(!o.g.visible)return;
+    if(o.forma){if(o.emo.visible){var ee=t-o.emoT;o.emo.scale.setScalar(1.3*Math.min(1,ee*6));o.emo.position.y=3.1+Math.sin(t*4)*.1;if(ee>o.emoDur)o.emo.visible=false}return}
     if(o.walk){var w=o.walk;w.t+=dt*(pausa?0:1)*.35;var u=Math.min(1,w.t);
       var de=w.fase==='ida'?w.de:w.a, a=w.fase==='ida'?w.a:w.de;
       if(w.fase==='cafe'){o.p.position.set(w.a.x,w.a.y+.8,w.a.z);if(w.t>1.8&&o.estado!=='pausa'){w.fase='vuelta';w.t=0}}
@@ -639,7 +817,7 @@ function loop(){
     o.cab.rotation.z=hablando&&!o.walk?Math.sin(t*3+o.fase)*.12:0;
     o.cab.rotation.x=o.estado==='pausa'&&k==='cansado'?-.25:0;
     if(k!==o.cara){o.cara=k;o.caraM.map=texCara(k);o.caraM.needsUpdate=true}
-    if(o.emo.visible){var e=t-o.emoT;o.emo.scale.setScalar(1.3*Math.min(1,e*6));o.emo.position.y=3.9+Math.sin(t*4)*.1;if(e>o.emoDur)o.emo.visible=false}
+    if(o.emo.visible){var e=t-o.emoT;o.emo.scale.setScalar(1.3*Math.min(1,e*6));o.emo.position.y=3.1+Math.sin(t*4)*.1;if(e>o.emoDur)o.emo.visible=false}
     o.burb.position.y=3.35+Math.sin(t*3+o.fase)*.12; o.burb.scale.setScalar(o.estado==='larga'?1+Math.sin(t*8)*.15:1);
   });
   renderer.render(scene,cam);
@@ -647,7 +825,7 @@ function loop(){
 
 resize();loop();
 fetch(URL,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-  construir(d);hud(d);aplicarMedallas();armarTips(d);tick();
+  DATA=d;construir(d);hud(d);aplicarMedallas();armarTips(d);tick();pintarNivel();
   $('toast').textContent=(d.mes||'')+' · '+(d.por_asesor||[]).length+' asesores · datos de INTER ATC · estados animados (simulados)';
   setTimeout(function(){$('toast').style.display='none'},6000);
 }).catch(function(e){$('toast').textContent='No se pudo cargar inter-atc.json ('+e.message+'). Recarga la página.'});
