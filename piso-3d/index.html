@@ -689,59 +689,52 @@ var PASILLOS_Z=[]; /* z de los pasillos entre filas (plantas y caminantes) */
    vez, al llegar el JSON válido (antes de __construirEscena): con
    ASESORES vacío no hay zonas ni escritorios que dibujar. */
 function calcularLayout(){
-  if(ZONAS.length) return; /* ya calculado */
-  var GAP=3, GAP_FILA=4, MARGEN=4;
+  /* UN SOLO CUARTO (2026-12-02): toda la operación en una sala, como
+     diorama. Cada cartera es una "isla" de escritorios con su tapete
+     de color; las islas se acomodan por renglones (empaque por
+     estantes) hasta un ancho objetivo ~ cuadrado. Sin cuartos de
+     áreas: AREAS_POS queda vacío (la ficha de áreas no se usa). */
+  if(ZONAS.length) return;
+  var GAP=2.2, MARGEN=3.5, FONDO=3; /* FONDO: franja libre junto al muro del fondo */
   function zonaTam(n){
     var cols=Math.max(1,Math.round(Math.sqrt(n*1.6)));
     var rows=Math.ceil(n/cols);
-    return {cols:cols, rows:rows, w:Math.max(12,7+(cols-1)*8), d:Math.max(12,6.6+(rows-1)*5+4.6)};
+    return {cols:cols, rows:rows, w:Math.max(10,6+(cols-1)*6.2), d:Math.max(10,6.6+(rows-1)*4.6+3.4)};
   }
-  var filas=[
-    ['asistencias','crediauto','coppelvida'].map(function(cid){
-      var c=CARTERAS.filter(function(x){return x.id===cid})[0];
-      var t=zonaTam(c.n);
-      return {kind:'zona', ref:c, w:t.w, d:t.d, cols:t.cols, rows:t.rows};
-    }),
-    ['liverpool','lala','suzuki','jac','bimbo'].map(function(cid){
-      var c=CARTERAS.filter(function(x){return x.id===cid})[0];
-      var t=zonaTam(c.n);
-      return {kind:'zona', ref:c, w:t.w, d:t.d, cols:t.cols, rows:t.rows};
-    }),
-    AREAS.map(function(a){ return {kind:'area', ref:a, w:a.w, d:a.d}; })
-  ];
-  var anchoFila=filas.map(function(items){
-    var w=0; items.forEach(function(it){ w+=it.w; }); return w+GAP*(items.length-1);
+  var items=CARTERAS.filter(function(c){ return ASESORES.some(function(a){return a.cartera===c.id}); })
+    .map(function(c){ var n=ASESORES.filter(function(a){return a.cartera===c.id}).length, t=zonaTam(n); return {ref:c,w:t.w,d:t.d,cols:t.cols,rows:t.rows}; })
+    .sort(function(a,b){ return b.d-a.d||b.w-a.w; });
+  var area=items.reduce(function(s,it){return s+(it.w+GAP)*(it.d+GAP);},0);
+  var objetivo=Math.max(items.length?items[0].w:10, Math.sqrt(area)*1.0);
+  var filas=[], fila=[], ancho=0;
+  items.forEach(function(it){
+    if(fila.length && ancho+GAP+it.w>objetivo){ filas.push(fila); fila=[]; ancho=0; }
+    ancho+=(fila.length?GAP:0)+it.w; fila.push(it);
   });
-  var profFila=filas.map(function(items){
-    var d=0; items.forEach(function(it){ if(it.d>d) d=it.d; }); return d;
-  });
-  MUNDO.w=Math.max.apply(null,anchoFila)+2*MARGEN;
-  MUNDO.d=profFila.reduce(function(s,d){return s+d;},0)+GAP_FILA*(filas.length-1)+2*MARGEN;
-  var zTop=-MUNDO.d/2+MARGEN;
-  filas.forEach(function(items,fi){
-    var aw=anchoFila[fi], pd=profFila[fi];
-    var x=-aw/2, zc=zTop+pd/2;
-    items.forEach(function(it){
+  if(fila.length) filas.push(fila);
+  var anchoFila=filas.map(function(f){ return f.reduce(function(s,it){return s+it.w;},0)+GAP*(f.length-1); });
+  var profFila=filas.map(function(f){ return Math.max.apply(null,f.map(function(it){return it.d;})); });
+  MUNDO.w=Math.max.apply(null,anchoFila.concat([30]))+2*MARGEN;
+  MUNDO.d=profFila.reduce(function(s,d){return s+d;},0)+GAP*(filas.length-1)+2*MARGEN+FONDO;
+  var zTop=-MUNDO.d/2+MARGEN+FONDO;
+  filas.forEach(function(f,fi){
+    var pd=profFila[fi], x=-anchoFila[fi]/2, zc=zTop+pd/2;
+    f.forEach(function(it){
       var cx=x+it.w/2;
-      if(it.kind==='zona'){
-        var zona={cartera:it.ref, x:cx, z:zc, w:it.w, d:it.d, desks:[]};
-        var gx=it.cols>1?(it.w-7)/(it.cols-1):0;
-        var gz=it.rows>1?(it.d-11.2)/(it.rows-1):0;
-        var miembros=ASESORES.filter(function(a){return a.cartera===it.ref.id});
-        miembros.forEach(function(a,i){
-          var col=i%it.cols, row=Math.floor(i/it.cols);
-          var dx=it.cols===1?cx:zona.x-zona.w/2+3.5+col*gx;
-          var dz=it.rows===1?zc+1.2:zona.z-zona.d/2+6.6+row*gz;
-          zona.desks.push({x:dx,z:dz,asesor:a.id}); a.desk={x:dx,z:dz,zona:ZONAS.length};
-        });
-        ZONAS.push(zona);
-      } else {
-        AREAS_POS.push({area:it.ref, x:cx, z:zc, w:it.w, d:it.d});
-      }
+      var zona={cartera:it.ref, x:cx, z:zc, w:it.w, d:it.d, desks:[]};
+      var gx=it.cols>1?(it.w-6)/(it.cols-1):0;
+      var gz=it.rows>1?(it.d-10)/(it.rows-1):0;
+      ASESORES.filter(function(a){return a.cartera===it.ref.id}).forEach(function(a,i){
+        var col=i%it.cols, row=Math.floor(i/it.cols);
+        var dx=it.cols===1?cx:zona.x-zona.w/2+3+col*gx;
+        var dz=it.rows===1?zc+1.0:zona.z-zona.d/2+5.6+row*gz;
+        zona.desks.push({x:dx,z:dz,asesor:a.id}); a.desk={x:dx,z:dz,zona:ZONAS.length};
+      });
+      ZONAS.push(zona);
       x+=it.w+GAP;
     });
-    if(fi<filas.length-1) PASILLOS_Z.push(zTop+pd+GAP_FILA/2);
-    zTop+=pd+GAP_FILA;
+    if(fi<filas.length-1) PASILLOS_Z.push(zTop+pd+GAP/2);
+    zTop+=pd+GAP;
   });
 }
 
@@ -2126,9 +2119,9 @@ window.__construirEscena=function(){
   wrap.insertBefore(renderer.domElement, wrap.firstChild);
 
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x101c24);
+  scene.background=new THREE.Color(0x1d2a33);
   scene.fog=new THREE.Fog(0x101c24,170,300);
-  var camera=new THREE.PerspectiveCamera(48,1,0.1,500);
+  var camera=new THREE.PerspectiveCamera(30,1,1,900);
   camera.position.set(0,96,0.01);
   /* Ángulo cenital: 45° desde la vertical (45° sobre el horizonte) —
      vista más empinada que R2 (50°) para que el piso llene la altura
@@ -2139,19 +2132,22 @@ window.__construirEscena=function(){
      lado cercano para centrar el trapezoide en vertical (ver el
      comentario del encuadre). Es la BASE: elegirEncuadre() lo sube
      solo en ventanas cortas donde el contenido se recorta abajo. */
-  var ANGULO_CENITAL=Math.PI/4, CENTRO_Z=10; /* 45° (R2 era 50°) */
+  var ANGULO_CENITAL=0.96, CENTRO_Z=0; /* ~55° desde la vertical: ángulo isométrico */
+  var AZ=Math.PI/4, SA=Math.sin(AZ), CA=Math.cos(AZ); /* cámara en diagonal (esquina +x,+z): se ven los dos muros del fondo */
+  function posCam(d,cz){ var s=Math.sin(ANGULO_CENITAL), c=Math.cos(ANGULO_CENITAL); return new THREE.Vector3(d*s*SA,d*c,cz+d*s*CA); }
   /* Zoom inicial (2026-12-01, a petición de Jonathan: el piso se veía
      muy pequeño y las plaquitas no se leían): la vista general arranca
      a ZOOM_INICIAL × la distancia de encuadre completo, para que
      escritorios y plaquitas se vean claramente más grandes al cargar.
      maxDistance sigue siendo 1.15× el encuadre: alejando con la rueda
      se vuelve a ver el piso entero como antes. */
-  var ZOOM_INICIAL=0.45; /* R2 */
-  var PUNTOS_ENCUADRE=[[-MUNDO.w/2,0,-MUNDO.d/2],[MUNDO.w/2,0,-MUNDO.d/2],[-MUNDO.w/2,0,MUNDO.d/2],[MUNDO.w/2,0,MUNDO.d/2],[-17,8.8,-MUNDO.d/2-0.7],[17,8.8,-MUNDO.d/2-0.7]];
+  var ZOOM_INICIAL=0.85; /* un cuarto: cabe casi completo al abrir */
+  var ALTO_MURO=7.5;
+  var PUNTOS_ENCUADRE=[[-MUNDO.w/2,0,-MUNDO.d/2],[MUNDO.w/2,0,-MUNDO.d/2],[-MUNDO.w/2,0,MUNDO.d/2],[MUNDO.w/2,-1.2,MUNDO.d/2],[-MUNDO.w/2,ALTO_MURO,-MUNDO.d/2],[MUNDO.w/2,ALTO_MURO,-MUNDO.d/2],[-MUNDO.w/2,ALTO_MURO,MUNDO.d/2]];
   var vistaGeneral=true; /* true mientras la cámara está en el encuadre general (sin arrastre/zoom/enfoque) */
   var controls=new THREE.OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.dampingFactor=0.07;
-  controls.maxPolarAngle=ANGULO_CENITAL; controls.minDistance=16; controls.maxDistance=170;
+  controls.maxPolarAngle=ANGULO_CENITAL; controls.minDistance=12; controls.maxDistance=400;
   controls.target.set(0,0,CENTRO_Z); controls.autoRotate=false;
   /* Encuadre: cámara inclinada 60° desde la vertical y distancia
      calculada por proyección real de las esquinas (no por fórmula
@@ -2178,7 +2174,7 @@ window.__construirEscena=function(){
     _fitCam.aspect=camera.aspect; _fitCam.fov=camera.fov;
     _fitCam.near=camera.near; _fitCam.far=camera.far;
     _fitCam.updateProjectionMatrix();
-    _fitCam.position.set(0,d*c,cz+d*s);
+    _fitCam.position.copy(posCam(d,cz));
     _fitCam.lookAt(0,0,cz);
     _fitCam.updateMatrixWorld(true);
     for(var i=0;i<PUNTOS_ENCUADRE.length;i++){
@@ -2236,12 +2232,12 @@ window.__construirEscena=function(){
     var s=Math.sin(ANGULO_CENITAL), c=Math.cos(ANGULO_CENITAL);
     function cand(cz, zoom){
       var d=distanciaEncuadreCZ(cz), dv=d*zoom;
-      var pos=new THREE.Vector3(0,dv*c,cz+dv*s), tgt=new THREE.Vector3(0,0,cz);
+      var pos=posCam(dv,cz), tgt=new THREE.Vector3(0,0,cz);
       var m=contenidoEncuadre(pos,tgt);
       return {cz:cz, zoom:zoom, d:d, dVista:dv, minY:m.minY, maxY:m.maxY};
     }
     var base=cand(CENTRO_Z, ZOOM_INICIAL);
-    if(base.minY>=-1) return base;
+    return base; /* cuarto único: sin búsqueda de centro Z */
     var mejor=null, mejorV=1e9, zooms=[0.45,0.50,0.55], zi, cz;
     for(zi=0;zi<zooms.length;zi++){
       for(cz=CENTRO_Z;cz<=16;cz++){
@@ -2257,17 +2253,17 @@ window.__construirEscena=function(){
     /* B2-H2 (2026-12-01): __camaraCerca relaja minDistance a 2 (solo
        depuración) y la vista general nunca lo restauraba: tras usarlo, el
        zoom-in llegaba más cerca que el mínimo normal (16). */
-    controls.minDistance=16;
+    controls.minDistance=12;
     var e=elegirEncuadre();
     window.__encuadre={cz:e.cz, zoom:e.zoom, d:+e.d.toFixed(1), dVista:+e.dVista.toFixed(1), minY:+e.minY.toFixed(3), maxY:+e.maxY.toFixed(3)};
     controls.maxDistance=e.d*1.15;
-    scene.fog.near=e.d*1.5; scene.fog.far=e.d*2.6;
+    scene.fog.near=e.d*3; scene.fog.far=e.d*5;
     var s=Math.sin(ANGULO_CENITAL), c=Math.cos(ANGULO_CENITAL);
     /* La cámara arranca a zoom×d (más cerca que el encuadre
        completo); d sigue siendo la distancia de encuadre para
        maxDistance, niebla y resize. El centro Z y el zoom los elige
        elegirEncuadre() según el viewport (ver arriba). */
-    var pos=new THREE.Vector3(0,e.dVista*c,e.cz+e.dVista*s), tgt=new THREE.Vector3(0,0,e.cz);
+    var pos=posCam(e.dVista,e.cz), tgt=new THREE.Vector3(0,0,e.cz);
     vistaGeneral=true;
     if(suave){ volar(pos,tgt); } else { camera.position.copy(pos); controls.target.copy(tgt); }
   }
@@ -2279,7 +2275,7 @@ window.__construirEscena=function(){
   var sol=new THREE.DirectionalLight(0xfff2df,0.95);
   sol.position.set(45,80,25); sol.castShadow=true;
   sol.shadow.mapSize.set(1024,1024); sol.shadow.bias=-0.0006; sol.shadow.radius=3; /* antes 2048: 1/4 de texels del mapa de sombras */
-  sol.shadow.camera.left=-90; sol.shadow.camera.right=90; sol.shadow.camera.top=70; sol.shadow.camera.bottom=-70; sol.shadow.camera.far=260;
+  var _sr=Math.max(MUNDO.w,MUNDO.d)*0.85+10; sol.shadow.camera.left=-_sr; sol.shadow.camera.right=_sr; sol.shadow.camera.top=_sr; sol.shadow.camera.bottom=-_sr; sol.shadow.camera.far=300;
   scene.add(sol);
   var relleno=new THREE.DirectionalLight(0xbcd7ff,0.3); relleno.position.set(-40,50,-30); scene.add(relleno);
 
@@ -2364,7 +2360,23 @@ window.__construirEscena=function(){
     g.fillStyle='#9a9a9a'; g.fillRect(0,0,n,8);
     return cv;
   }
-  var TEX={alfombra:lienzoAlfombra(), rugAlf:lienzoRugosidadAlfombra(), piso:lienzoPiso(), pasillo:lienzoPasillo(), madera:lienzoMadera(), tela:lienzoTela(), muro:lienzoMuro()};
+  /* Duela de madera: tablas de 20 cm con juntas escalonadas. */
+  function lienzoDuela(){
+    var n=512, cv=_lienzo(n), g=cv.getContext('2d'), r=_rnd(83), th=n/8;
+    for(var row=0;row<8;row++){
+      var off=(row%2)*n/3+r()*40, x=-off;
+      while(x<n){
+        var L=n/2+r()*n/3, v=200+Math.floor(r()*45);
+        g.fillStyle='rgb('+v+','+v+','+v+')'; g.fillRect(x,row*th,L,th);
+        for(var k=0;k<6;k++){ var yy=row*th+r()*th, v2=v-25-Math.floor(r()*20); g.fillStyle='rgba('+v2+','+v2+','+v2+',0.45)'; g.fillRect(x,yy,L,1); }
+        g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(x,row*th,2,th);
+        x+=L;
+      }
+      g.fillStyle='rgba(0,0,0,0.3)'; g.fillRect(0,row*th,n,2);
+    }
+    return cv;
+  }
+  var TEX={duela:lienzoDuela(), alfombra:lienzoAlfombra(), rugAlf:lienzoRugosidadAlfombra(), piso:lienzoPiso(), pasillo:lienzoPasillo(), madera:lienzoMadera(), tela:lienzoTela(), muro:lienzoMuro()};
   /* Textura de alfombra escalada al tamaño real de la zona (1 repetición = 1 m). */
   function mapaAlfombra(w,d){ return _tex(TEX.alfombra,w,d); }
   var texMadera=_tex(TEX.madera,1,1), texTela=_tex(TEX.tela,2,2);
@@ -2376,7 +2388,7 @@ window.__construirEscena=function(){
   var geoBody=new THREE.CylinderGeometry(0.30,0.40,0.92,10), geoHead=new THREE.SphereGeometry(0.27,12,10);
   var geoRing=new THREE.RingGeometry(0.62,0.92,28), geoHalo=new THREE.RingGeometry(1.0,1.22,32);
   var geoScreen=new THREE.PlaneGeometry(1.42,0.82);
-  var matFloor=new THREE.MeshStandardMaterial({color:0x3a4852,roughness:0.55,metalness:0.05,map:_tex(TEX.piso,(MUNDO.w+16)/4,(MUNDO.d+16)/4)});
+  var matFloor=new THREE.MeshStandardMaterial({color:0xc08a55,roughness:0.85,metalness:0,map:(function(){ var t=_tex(TEX.duela,MUNDO.w/9,MUNDO.d/9); return t; })()});
   var matAisle=new THREE.MeshStandardMaterial({color:0x2a353c,roughness:0.6,map:_tex(TEX.pasillo,1,1)});
   var matChair=new THREE.MeshStandardMaterial({color:0x39434a,roughness:0.8,map:texTela});
   var matMonFrame=new THREE.MeshStandardMaterial({color:0x11181d,roughness:0.5,metalness:0.3});
@@ -2519,30 +2531,68 @@ window.__construirEscena=function(){
   var matCaraOscura=new THREE.MeshStandardMaterial({color:0x1a1210,roughness:0.6});
   var matsPeloCaminante=PELO_NOMBRES.map(function(k){ return new THREE.MeshStandardMaterial({color:PELO_COLORES[k],roughness:0.85}); });
 
-  /* Suelo y pasillos */
-  var suelo=new THREE.Mesh(new THREE.PlaneGeometry(MUNDO.w+16,MUNDO.d+16),matFloor);
-  suelo.rotation.x=-Math.PI/2; suelo.receiveShadow=true; scene.add(suelo);
-  [[0,0,MUNDO.w,2.2],[0,0,2.2,MUNDO.d]].forEach(function(p){
-    var largo=Math.max(p[2],p[3]), mA=matAisle.clone(); mA.map=matAisle.map.clone(); mA.map.needsUpdate=true;
-    if(p[3]>p[2]){ mA.map.center.set(0.5,0.5); mA.map.rotation=Math.PI/2; }
-    mA.map.repeat.set(largo/2.2,1);
-    var a=new THREE.Mesh(new THREE.PlaneGeometry(p[2],p[3]),mA);
-    a.rotation.x=-Math.PI/2; a.position.set(p[0],0.01,p[1]); a.receiveShadow=true; scene.add(a);
-  });
-  /* Muros bajos perimetrales */
-  var matWall=new THREE.MeshStandardMaterial({color:0x5a6b76,roughness:0.85,map:_tex(TEX.muro,8,1)});
-  [[0,-MUNDO.d/2-1,MUNDO.w+4,0.5,2.2],[0,MUNDO.d/2+1,MUNDO.w+4,0.5,2.2],[-MUNDO.w/2-1,0,0.5,MUNDO.d+4,2.2],[MUNDO.w/2+1,0,0.5,MUNDO.d+4,2.2]].forEach(function(w){
-    var m=new THREE.Mesh(new THREE.BoxGeometry(w[2],w[4],w[3]),matWall);
-    m.position.set(w[0],w[4]/2,w[1]); m.castShadow=true; m.receiveShadow=true; scene.add(m);
-  });
+  /* ===== CUARTO ÚNICO (diorama) =====
+     Losa con canto visible, piso de duela, y SOLO los dos muros del
+     fondo (-x y -z): los del frente se quitan para ver adentro, como
+     maqueta recortada. Ventanas, pizarrón y reloj viven en los muros. */
+  var W=MUNDO.w, D=MUNDO.d, H=ALTO_MURO, GR=0.5;
+  var matLosa=new THREE.MeshStandardMaterial({color:0x4b3b2e,roughness:0.9});
+  var losa=new THREE.Mesh(new THREE.BoxGeometry(W+GR,1.2,D+GR),matLosa); losa.position.set(-GR/2,-0.7,-GR/2); losa.receiveShadow=true; scene.add(losa);
+  var suelo=new THREE.Mesh(new THREE.PlaneGeometry(W,D),matFloor);
+  suelo.rotation.x=-Math.PI/2; suelo.position.y=0.005; suelo.receiveShadow=true; scene.add(suelo);
+  var matWall=new THREE.MeshStandardMaterial({color:0xe9e1d3,roughness:0.9});
+  var matZoclo=new THREE.MeshStandardMaterial({color:0x5a4636,roughness:0.7});
+  var matMarco=new THREE.MeshStandardMaterial({color:0xf5f5f2,roughness:0.5});
+  var matVidrio=new THREE.MeshBasicMaterial({color:0x9fd3f0});
+  var muroFondo=new THREE.Mesh(new THREE.BoxGeometry(W+GR,H,GR),matWall); muroFondo.position.set(-GR/2,H/2,-D/2-GR/2); muroFondo.receiveShadow=true; scene.add(muroFondo);
+  var muroIzq=new THREE.Mesh(new THREE.BoxGeometry(GR,H,D),matWall); muroIzq.position.set(-W/2-GR/2,H/2,0); muroIzq.receiveShadow=true; scene.add(muroIzq);
+  /* zoclo */
+  var z1=new THREE.Mesh(new THREE.BoxGeometry(W,0.35,0.08),matZoclo); z1.position.set(0,0.18,-D/2+0.04); scene.add(z1);
+  var z2=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.35,D),matZoclo); z2.position.set(-W/2+0.04,0.18,0); scene.add(z2);
+  /* ventanas: en el muro izquierdo (luz de día) y algunas al fondo */
+  function ventana(x,z,rotY,ancho){
+    var g=new THREE.Group(); g.position.set(x,4.1,z); g.rotation.y=rotY; scene.add(g);
+    var m=new THREE.Mesh(new THREE.BoxGeometry(ancho+0.3,3.3,0.12),matMarco); g.add(m);
+    var v=new THREE.Mesh(new THREE.PlaneGeometry(ancho,3.0),matVidrio); v.position.z=0.07; g.add(v);
+    var p1=new THREE.Mesh(new THREE.BoxGeometry(0.12,3.0,0.1),matMarco); p1.position.z=0.09; g.add(p1);
+    var p2=new THREE.Mesh(new THREE.BoxGeometry(ancho,0.12,0.1),matMarco); p2.position.z=0.09; g.add(p2);
+    var rep=new THREE.Mesh(new THREE.BoxGeometry(ancho+0.5,0.12,0.4),matMarco); rep.position.set(0,-1.65,0.2); g.add(rep);
+  }
+  var nVL=Math.max(2,Math.floor(D/14));
+  for(var iv=0;iv<nVL;iv++) ventana(-W/2+0.06,-D/2+(iv+0.5)*D/nVL,Math.PI/2,5.5);
+  /* pizarrón con el lema y reloj en el muro del fondo */
+  (function(){
+    var cv=_lienzo(512); cv.height=256; var g=cv.getContext('2d');
+    g.fillStyle='#f8f8f4'; g.fillRect(0,0,512,256);
+    g.fillStyle='#1f6f8b'; g.font='800 44px Archivo, sans-serif'; g.textAlign='center'; g.fillText('META NS 90 %',256,90);
+    g.fillStyle='#c2410c'; g.font='700 30px Archivo, sans-serif'; g.fillText('contestar en ≤ 20 s',256,150);
+    g.strokeStyle='#15803d'; g.lineWidth=6; g.beginPath(); g.moveTo(90,210); g.lineTo(170,180); g.lineTo(250,195); g.lineTo(330,160); g.lineTo(420,140); g.stroke();
+    var t=new THREE.CanvasTexture(cv); t.anisotropy=_anis;
+    var pz=new THREE.Mesh(new THREE.BoxGeometry(9,4.5,0.15),matMarco); pz.position.set(-W/4,4.2,-D/2+0.1); scene.add(pz);
+    var cara=new THREE.Mesh(new THREE.PlaneGeometry(8.6,4.1),new THREE.MeshBasicMaterial({map:t})); cara.position.set(-W/4,4.2,-D/2+0.19); scene.add(cara);
+    var rv=_lienzo(128), gr=rv.getContext('2d');
+    gr.fillStyle='#fff'; gr.beginPath(); gr.arc(64,64,60,0,7); gr.fill(); gr.strokeStyle='#333'; gr.lineWidth=6; gr.stroke();
+    gr.lineWidth=5; gr.beginPath(); gr.moveTo(64,64); gr.lineTo(64,24); gr.moveTo(64,64); gr.lineTo(92,64); gr.stroke();
+    var reloj=new THREE.Mesh(new THREE.CircleGeometry(0.9,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rv)})); reloj.position.set(W/6,5.4,-D/2+0.12); scene.add(reloj);
+    /* pantalla grande de monitoreo */
+    var tv=new THREE.Mesh(new THREE.BoxGeometry(7,3.6,0.2),matMonFrame); tv.position.set(W/4+2,4.2,-D/2+0.15); scene.add(tv);
+    var tvc=_lienzo(512); tvc.height=256; var gt=tvc.getContext('2d');
+    gt.fillStyle='#0f2430'; gt.fillRect(0,0,512,256); gt.fillStyle='#35d07f';
+    for(var b=0;b<10;b++){ var hb=40+((b*53)%150); gt.fillRect(30+b*46,220-hb,30,hb); }
+    gt.fillStyle='#fff'; gt.font='700 30px Archivo, sans-serif'; gt.fillText('Llamadas en vivo',24,40);
+    var pant=new THREE.Mesh(new THREE.PlaneGeometry(6.6,3.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tvc)})); pant.position.set(W/4+2,4.2,-D/2+0.26); scene.add(pant);
+  })();
+  /* rincón de café junto al muro izquierdo, al fondo */
+  (function(){
+    var mueble=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.1,4),new THREE.MeshStandardMaterial({color:0x8a6a44,roughness:0.6,map:texMadera})); mueble.position.set(-W/2+0.9,0.55,D/2-4); mueble.castShadow=true; scene.add(mueble);
+    var garrafon=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.9,12),new THREE.MeshStandardMaterial({color:0x7cc4ef,roughness:0.1,transparent:true,opacity:0.75})); garrafon.position.set(-W/2+0.9,1.55,D/2-5.3); scene.add(garrafon);
+    var cafe=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.8,0.6),matMonFrame); cafe.position.set(-W/2+0.9,1.5,D/2-3.2); scene.add(cafe);
+  })();
   /* Plantas decorativas en los pasillos entre filas */
   var matPot=new THREE.MeshStandardMaterial({color:0x8a8f93,roughness:0.35,metalness:0.4});
   var matLeaf=new THREE.MeshStandardMaterial({color:0x2e7d46,roughness:0.8});
   (function(){
-    var px=[-MUNDO.w/2+8,-MUNDO.w/4,MUNDO.w/4,MUNDO.w/2-8];
-    var pp=[];
-    PASILLOS_Z.forEach(function(pz){ px.forEach(function(x){ pp.push([x,pz]); }); });
-    return pp;
+    return [[-MUNDO.w/2+1.6,-MUNDO.d/2+1.6],[MUNDO.w/2-1.6,-MUNDO.d/2+1.6],[-MUNDO.w/2+1.6,MUNDO.d/2-8],[MUNDO.w/2-1.6,MUNDO.d/2-1.6],[0,-MUNDO.d/2+1.6]];
   })().forEach(function(p){
     var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.4,0.8,8),matPot); pot.position.set(p[0],0.4,p[1]); scene.add(pot);
     var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.85,8,7),matLeaf); leaf.position.set(p[0],1.35,p[1]); leaf.castShadow=true; scene.add(leaf);
@@ -2572,10 +2622,10 @@ window.__construirEscena=function(){
     var carpetMat=new THREE.MeshStandardMaterial({color:z.cartera.color,roughness:1,transparent:true,map:mapaAlfombra(z.w,z.d),roughnessMap:_tex(TEX.rugAlf,z.w/2,z.d/2)});
     carpetMat.userData.baseColor=new THREE.Color(z.cartera.color);
     z.carpetMat=carpetMat;
-    var carpet=new THREE.Mesh(new THREE.PlaneGeometry(z.w,z.d),carpetMat);
+    var carpet=new THREE.Mesh(new THREE.PlaneGeometry(z.w-0.6,z.d-0.6),carpetMat);
     carpet.rotation.x=-Math.PI/2; carpet.position.set(z.x,0.02,z.z); carpet.receiveShadow=true; grp.add(carpet);
     var label=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(11,z.w-1),2.25),new THREE.MeshBasicMaterial({map:textoZona(z.cartera),transparent:true}));
-    label.rotation.x=-Math.PI/2; label.position.set(z.x,0.05,z.z-z.d/2+1.7); grp.add(label);
+    label.rotation.x=-Math.PI/2; label.position.set(z.x,0.05,z.z-z.d/2+1.5); label.scale.setScalar(Math.min(1,(z.w-1)/11)); grp.add(label);
     zoneLabelMeshes[z.cartera.id]=label;
 
     z.desks.forEach(function(d){
@@ -2804,7 +2854,7 @@ window.__construirEscena=function(){
   window.__enfocarZona=function(id){
     var z=ZONAS.filter(function(x){return x.cartera.id===id})[0]; if(!z) return;
     vistaGeneral=false;
-    volar(new THREE.Vector3(z.x+4,40,z.z+27),new THREE.Vector3(z.x,0,z.z));
+    volar(new THREE.Vector3(z.x+20,30,z.z+20),new THREE.Vector3(z.x,0,z.z));
   };
   window.__vistaGeneral=function(){ aplicarEncuadre(true); };
   renderer.domElement.addEventListener('pointerdown',function(){ tween=null; });
