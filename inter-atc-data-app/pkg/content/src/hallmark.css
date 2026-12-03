@@ -1,0 +1,91 @@
+/* Ítems 30/32/33 · Hallmark Microinteractions + Interaction and States,
+   Impeccable Animate (tesis) e Impeccable Delight. Carácter brisk.
+   Duraciones Hallmark: --dur-micro 120 ms, --dur-short 220 ms,
+   --dur-long 420 ms. Con reduced motion todo colapsa a crossfade 150 ms. */
+:root {
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --color-focus: #1f63b8;
+  --color-error: #e34948;
+}
+
+/* Indicador de pestaña: se mueve por transform, nunca por width. */
+#tabs { position: relative; }
+.hm-ind {
+  position: absolute; left: 0; bottom: -1px; width: 34px; height: 3px;
+  border-radius: 2px; background: #2a78d6; pointer-events: none;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+/* Botón: hover = un cambio de color; press = caída de 1 px. */
+.tabs button:active, .fchip:active, .gi:active, .fclear:active,
+.hm-empty-btn:active, .hm-hint-btn:active, #btnGuide:active,
+.qh:active { transform: translateY(1px); }
+
+/* Objetivos táctiles de 44 px (entrada 10). */
+.tabs button, .gi, .fchip { min-height: 44px; }
+#gSearch { min-height: 44px; }
+.gval { font-variant-numeric: tabular-nums; }
+
+/* Los 8 estados (entrada 10). Foco: anillo al instante, :focus-visible,
+   nunca outline:none sin reemplazo. Deshabilitado: tres canales juntos. */
+.tabs button:focus-visible, .gi:focus-visible, .tb tr:focus-visible,
+.fchip:focus-visible, .fclear:focus-visible, .hm-empty-btn:focus-visible,
+.hm-hint-btn:focus-visible, #btnGuide:focus-visible, .qh:focus-visible {
+  outline: 2px solid var(--color-focus); outline-offset: 2px;
+}
+button:disabled, [disabled] { opacity: .55; cursor: not-allowed; }
+.msg.err { color: #b3261e; }
+.msg.err::before { content: "⚠ "; }
+
+/* Etiqueta visible del buscador (entrada 10: nunca placeholder como etiqueta). */
+.hm-lab { display: block; font-size: 11px; color: #586579; margin: 6px 0 2px; }
+
+/* Estado vacío con acción (entrada 10). */
+.hm-empty-btn {
+  margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 8px;
+  border: 1px solid #bcd5f5; background: #eaf2fd; color: #1f63b8;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.hm-empty-btn:hover { background: #dcebfd; }
+
+/* Primer uso (ítem 33): orienta, no bloquea. */
+.hm-hint {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 8px 14px 0; padding: 8px 12px; border-radius: 8px;
+  background: #eaf2fd; border: 1px solid #bcd5f5;
+  font-size: 13px; color: #16203a;
+}
+.hm-hint-btn {
+  min-height: 32px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid #2a78d6; background: #fff; color: #1f63b8;
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.hm-hint-btn:last-child { border-color: #bcd5f5; color: #16203a; }
+
+/* Simulador: cruzar el 90 % (ítem 33, respuesta distintiva, no confeti). */
+.sim-meta { background: #effaf5; border-radius: 8px; animation: hmMeta 1.2s var(--ease-out) 1; }
+.sim-meta-txt { font-weight: 700; color: #0f8a5f; margin: 6px 0 0; }
+@keyframes hmMeta {
+  0% { box-shadow: 0 0 0 0 rgba(27, 175, 122, .45); }
+  100% { box-shadow: 0 0 0 12px rgba(27, 175, 122, 0); }
+}
+
+/* Descubrimiento: ficha del asesor n.º 1 (ítem 33, una sola vez). */
+#kpisG.descubre { animation: hmDescubre 1.2s var(--ease-out) 1; }
+@keyframes hmDescubre {
+  0% { box-shadow: 0 0 0 0 rgba(42, 120, 214, .45); }
+  100% { box-shadow: 0 0 0 12px rgba(42, 120, 214, 0); }
+}
+
+/* Reduced motion como estado (ítem 30): todo colapsa a crossfade 150 ms.
+   La regla de anim.js (body.noanim * { animation: none !important }) apaga
+   el movimiento; esta gana por especificidad donde hace falta el fundido. */
+body.hm-rm .view:not([hidden]) { animation: hmFade 150ms ease both !important; }
+body.hm-rm .panel { transition: opacity 150ms ease; }
+body.hm-rm .hm-ind, body.hm-rm .hm-hint-btn, body.hm-rm .tabs button { transition-duration: 150ms !important; }
+@keyframes hmFade { from { opacity: 0; } to { opacity: 1; } }

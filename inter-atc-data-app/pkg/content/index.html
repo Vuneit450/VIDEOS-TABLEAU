@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8" />
+<title>INTER</title>
+<link rel="stylesheet" href="src/styles.css" />
+<link rel="stylesheet" href="src/atc.css" />
+<link rel="stylesheet" href="src/hallmark.css" />
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><b>BI NATSA</b></div>
+    <div class="ttl">
+      <h1>Inter: ¿contestamos a tiempo?</h1>
+      <p id="sub" role="status" aria-live="polite">Conectando…</p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Vistas del tablero"><button data-v="dir" class="on">Dirección</button><button data-v="op">Operación</button><button data-v="gest">Asesores</button><button data-v="ana">Análisis</button><button id="btnPiso" data-v="piso" title="Abrir el piso 3D del call center">🏢 Piso 3D</button></nav>
+    <button id="btnGuide" class="guide" title="Guía paso a paso de cómo leer y usar cada gráfica"><span>?</span> Guía</button>
+    <div class="filters">
+      <div class="frow"><span class="flab">MES</span><select id="fMes" aria-label="Filtrar por mes"></select></div>
+      <div class="frow"><span class="flab">CAMPAÑA</span><select id="fLinea" aria-label="Filtrar por campaña"><option value="ATC" selected>ATC</option><option value="BRADES RETENCIÓN">BRADES Retención</option></select></div>
+      <div class="frow"><span class="flab">CARTERA</span><select id="fCamp" aria-label="Filtrar por cartera"></select></div>
+    </div>
+  </header>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <div id="fbar" class="fbar" role="region" aria-live="polite" aria-label="Filtros activos" hidden></div>
+  <div id="vDir" class="view">
+  <section class="grid ga0">
+    <article class="panel" id="pXDir"><div class="ph"><div><h2>Resumen de dirección</h2><p>Mes elegido (o el último) contra meta y contra el mes anterior · texto calculado con los datos</p></div></div><div class="body"></div></article>
+  </section>
+  <section class="grid gd1">
+    <article class="panel" id="pTrend" data-fx="barras-v:liquido; lineas:linea-meta"><div class="ph"><div><h2>Nivel de servicio por mes</h2><p>Barras = llamadas recibidas · línea = % atendidas en ≤20 s · clic en un mes filtra</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pCamp" data-fx="barras-h:coche-barras"><div class="ph"><div><h2>Nivel de servicio por cartera</h2><p>Mes elegido · punteada = meta 90% · clic filtra la cartera</p></div></div><div class="body"></div></article>
+  </section>
+  <section class="grid gd2">
+    <article class="panel" id="pEspera" data-fx="medidor:aguja-medidor"><div class="ph"><div><h2>¿Cuánto esperaron?</h2><p>Recibidas por tiempo de espera (cola + pendiente) · clic filtra</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pEnc"><div class="ph"><div><h2>¿Qué tan satisfechos quedan?</h2><p>NPS y FCR por cartera · mínimo 10 encuestas · cada campaña con su escala</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pMapa"><div class="ph"><div><h2>Mapa de skills</h2><p>Tamaño = llamadas · color = semáforo de NS · clic filtra</p></div></div><div class="body"></div></article>
+  </section>
+  </div>
+  <div id="vOp" class="view" hidden>
+  <section class="grid ga0">
+    <article class="panel" id="pXOp"><div class="ph"><div><h2>Prioridades de operación</h2><p>Qué atender hoy, ordenado por impacto · calculado con los filtros actuales</p></div></div><div class="body"></div></article>
+  </section>
+  <section class="grid go1">
+    <article class="panel" id="pMatrix"><div class="ph"><div><h2>Matriz de skills</h2><p>Volumen contra nivel de servicio · tamaño = abandonadas · clic filtra</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pServ"><div class="ph"><div><h2>Skills: indicadores del mes</h2><p>Clic en un encabezado ordena · clic en una fila filtra</p></div></div><div class="body tbl"></div></article>
+  </section>
+  <section class="grid go2">
+    <article class="panel" id="pBandas" data-fx="barras-v:conteo-histograma"><div class="ph"><div><h2>¿A partir de cuándo cuelgan?</h2><p>Atendidas y abandonadas por tiempo de espera · clic filtra</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pTmo" data-fx="barras-h:llenado"><div class="ph"><div><h2>¿De qué se compone el TMO?</h2><p>Por cartera: pendiente + conversación + espera + poscierre</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pAsa" data-fx="dispersion:no"><div class="ph"><div><h2>Espera promedio y abandono</h2><p>ASA (s) y % abandono >5 s por mes · clic filtra el mes</p></div></div><div class="body"></div></article>
+  </section>
+  </div>
+  <div id="vGest" class="view" hidden>
+  <section class="gv">
+    <article class="panel" id="pGList"><div class="ph"><div><h2>Equipo</h2><p>Ordenado por atendidas · punto = TMO vs mediana</p></div></div><label for="gSearch" class="hm-lab">Buscar asesor por nombre o usuario</label><input id="gSearch" class="search" placeholder="Buscar asesor…" aria-label="Buscar asesor por nombre o usuario" /><div class="body glist"></div></article>
+    <div class="gright">
+      <div class="ghead" id="gHead"></div>
+      <section class="xg panel" id="kpisG" aria-label="Ficha del asesor"></section>
+      <section class="grid g5">
+        <article class="panel" id="pGScatter"><div class="ph"><div><h2>El equipo de un vistazo</h2><p>Cada punto es un asesor: derecha = más atendidas, arriba = TMO más largo</p></div></div><div class="body"></div></article>
+        <article class="panel" id="pGTrend"><div class="ph"><div><h2>Evolución mensual del asesor</h2><p>Barras = atendidas · línea = TMO del asesor vs. equipo (punteada)</p></div></div><div class="body"></div></article>
+      </section>
+      <section class="grid g6">
+        <article class="panel" id="pGPct"><div class="ph"><div><h2>Percentiles contra el equipo</h2><p>8 métricas vs. asesores con 30+ atendidas · franja = 50% central</p></div></div><div class="body"></div></article>
+        <article class="panel" id="pGMix"><div class="ph"><div><h2>¿En qué se va su tiempo?</h2><p>Composición del TMO del asesor</p></div></div><div class="body"></div></article>
+      </section>
+    </div>
+  </section>
+  </div>
+  <div id="vAna" class="view" hidden>
+  <section class="grid ga0">
+    <article class="panel" id="pExec"><div class="ph"><div><h2>Resumen ejecutivo</h2><p>Último mes cerrado (o el elegido) contra meta y contra el mes anterior</p></div></div><div class="body"></div></article>
+  </section>
+  <section class="grid ga1">
+    <article class="panel" id="pBridge" data-fx="cascada:gota-cascada"><div class="ph"><div><h2>Puente del nivel de servicio</h2><p>¿Por qué cambió el NS? Mezcla de campañas + desempeño de cada una</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pFcst"><div class="ph"><div><h2>Pronóstico de llamadas · 3 meses</h2><p>Holt (nivel + tendencia) con rango del 80% · inferido</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pSim"><div class="ph"><div><h2>Simulador de impacto</h2><p>Base: promedio de los últimos 3 meses cerrados</p></div></div><div class="body"></div></article>
+  </section>
+  <section class="grid ga2">
+    <article class="panel" id="pCohort" data-fx="no"><div class="ph"><div><h2>¿A tiempo, mes a mes?</h2><p>Atendidas por espera · número = % a tiempo (NS) · punteada = meta 90%</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pPareto"><div class="ph"><div><h2>Pareto de skills con problema</h2><p>Demoradas + abandonadas · clase A = 80% · clic filtra</p></div></div><div class="body"></div></article>
+    <article class="panel" id="pSPC" data-fx="dispersion:no"><div class="ph"><div><h2>Gráfico de control del abandono</h2><p>Carta p′ de Laney ±3σ (corrige sobredispersión) · % abandono >5 s · meses cerrados</p></div></div><div class="body"></div></article>
+  </section>
+  </div>
+  <footer id="foot">3 consultas al abrir (llamadas y asesores en CALL_SOLO_SERVICE_NAME; actividad en Agent Activity), compartidas por las 4 vistas; filtros en memoria. Definiciones del GLOSARIO de TABLERO INTER: recibidas = atendidas + abandonadas; NS = 1 − demoradas (espera cola + pendiente > 20 s) ÷ atendidas, meta 90%, semáforo verde ≥95% / amarillo ≥90%; abandono >5 s (verde ≤5%, rojo >10%); ASA (verde ≤20 s); TMO = pendiente + conversación + espera + poscierre (inferido); NPS: ATC 0–10 (promotor 8–10, detractor 0–5; Bimbo 9–10 / 0–6), BRADES 1–5 (promotor 4–5, detractor 0–2). Dos campañas: ATC y BRADES Retención (Asistencias y Seguros Bradescard); excluye servicios salientes. Cartera = skill de la fuente; salientes identificados por nombre del servicio. Retenciones y cancelaciones de BRADES viven en otras fuentes (CRM) y no están en este data app. Asesores por nombre (Agent Activity, desde ago 2026); sin nombre se muestra su usuario. Ocupación desde el 11 ago 2026. Pronóstico y simulador son estimaciones.</footer>
+</div>
+<script src="src/tableau.extensions.1.latest.min.js"></script>
+<script src="src/anim.js"></script>
+<script src="src/app.js"></script>
+<script src="src/hallmark.js"></script>
+</body>
+</html>

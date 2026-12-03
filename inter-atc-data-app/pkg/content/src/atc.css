@@ -1,0 +1,30 @@
+/* Complementos de INTER ATC */
+.gi{display:grid;grid-template-columns:12px 1fr auto;grid-template-rows:auto 5px;gap:2px 8px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;cursor:pointer}
+.gi .gn{font-size:12.5px;font-weight:600;color:#16203a}.gi .gval{font-size:12px;color:#5f6b85;font-variant-numeric:tabular-nums}
+.gi .gb{grid-column:2/4;height:5px;background:#eef1f6;border-radius:3px;overflow:hidden}.gi .gb i{display:block;height:100%;background:#2a78d6;border-radius:3px}
+.gi .dot{grid-row:1}
+.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th{position:sticky;top:0;background:#f4f6fa;text-align:right;padding:5px 6px;cursor:pointer;white-space:nowrap;color:#5f6b85}.tb th:first-child{text-align:left}
+.tb td{padding:4px 6px;border-bottom:1px solid #eef1f6;white-space:nowrap}.tb td.n{text-align:right;font-variant-numeric:tabular-nums}.tb td:first-child{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.tb tr{cursor:pointer}.tb tr:hover td{background:#f6f9fe}.tb tr.on td{background:#e8f0fb;font-weight:700}
+.tb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.sim .stop{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}.sim input{width:100%;accent-color:#1f63b8}
+.simres{margin-top:8px;background:#f2fbf6;border-radius:8px;padding:8px 10px}.simr{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.simr .sw{width:10px;height:10px;border-radius:2px}.simres p{font-size:11px;margin:6px 0 0}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.pchips .pc{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#eef1f6}.pchips .pc.a{background:#fdecec;color:#a32020;font-weight:700}
+#gHead h3{margin:0;font-size:16px}#gHead .mut{font-size:11.5px}
+.filters .flab{display:none}.filters select{min-width:0;max-width:200px}
+.gi .gn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pTrend [data-life-meta="etiqueta"]{display:none}
+/* Encabezado homologado: «Piso 3D» es una pestaña más y «Guía» usa la misma
+   familia (fondo, borde, radio y alto del grupo de pestañas: 44 px + 2·2 + 2·1). */
+.tabs button{white-space:nowrap}
+#btnPiso{color:var(--t2)}
+#btnPiso:hover,.tabs button:not(.on):hover{background:#e8eef7;color:var(--t1)}
+.guide{font:inherit;font-weight:600;color:var(--t2);background:#f3f5f9;border:1px solid var(--line);border-radius:8px;min-height:50px;padding:0 14px;gap:8px;animation:none;box-shadow:none}
+.guide:hover{background:#e8eef7;color:var(--t1)}
+.guide span{background:#1f63b8;width:20px;height:20px;font-size:12.5px}
+/* Panel «¿Contestamos a tiempo cada mes?» */
+#pCohort .legend{margin-bottom:2px}
+.legend .dn{margin-left:auto;color:var(--t3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tabs button{padding:5px 11px}
+.top .ttl{flex:1 1 0;min-width:160px}
