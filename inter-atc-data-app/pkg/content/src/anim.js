@@ -695,7 +695,7 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     var ahora = new Date(), min = antiguedadMin(datos.actualizadoISO, ahora);
     var viejo = min == null || min > maxMinutos(datos, panel);
     var sello = panel.querySelector('[data-vivo-sello]');
-    if (sello) { sello.textContent = selloTexto(datos, ahora); sello.classList.toggle('vivo-viejo-txt', viejo); }
+    if (sello) { var stx = selloTexto(datos, ahora), hm = /\d{1,2}:\d{2}/.exec(stx); sello.textContent = stx; sello.title = stx; sello.setAttribute('data-corto', hm ? hm[0] : '—'); sello.classList.toggle('vivo-viejo-txt', viejo); }
     var badge = panel.querySelector('[data-vivo-badge]');
     if (badge) badge.hidden = !viejo;
     panel.classList.toggle('vivo-viejo', viejo);
@@ -776,6 +776,7 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     '.vivo-fuente{font-size:11px;color:#586579;padding:0 14px 12px}' +
     '.vivo-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px 0}' +
     '.vivo-panel.vivo-error{border-color:#e34948}' +
+    '@media (max-width:1499px){.vivo-sello{font-size:0;gap:4px}.vivo-sello::after{content:attr(data-corto);font-size:11px}}' +
     'body.noanim .vivo-sello::before,body.noanim .vivo-valor{animation:none!important}' +
     '@media (prefers-reduced-motion: reduce){.vivo-sello::before,.vivo-valor{animation:none!important}}';
   document.head.appendChild(css);

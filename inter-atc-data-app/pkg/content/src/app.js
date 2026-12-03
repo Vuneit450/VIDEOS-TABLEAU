@@ -502,12 +502,18 @@
     renderAll();
     var over = desborde();
     if (over && !render.__again) { render.__again = true; renderAll(); render.__again = false; }
+    encajar();
     // El sello «Actualizado…» de LifeFX puede terminar de llenarse después del render y encoger el cuerpo
     // de algún panel: una revisión tardía vuelve a dibujar (sin animación) solo si algo quedó desbordado.
-    clearTimeout(render.__t); render.__t = setTimeout(function () { if (!desborde()) return; document.body.classList.add('noanim'); renderAll(); setTimeout(function () { document.body.classList.remove('noanim'); }, 50); }, 450);
+    clearTimeout(render.__t); render.__t = setTimeout(function () { if (!desborde()) return; document.body.classList.add('noanim'); renderAll(); encajar(); setTimeout(function () { document.body.classList.remove('noanim'); }, 50); }, 450);
     if (keepId && $(keepId)) $(keepId).focus();
     else if (keepLbl) { var all = document.querySelectorAll('[aria-label]'); for (var i = 0; i < all.length; i++) if (all[i].getAttribute('aria-label') === keepLbl && all[i].offsetParent !== null) { all[i].focus(); break; } }
   }
+  // Último recurso en pantallas chicas: si una gráfica aún no cabe en su panel, se escala (misma proporción)
+  // al alto disponible en vez de quedar cortada.
+  function encajar() { [].forEach.call(document.querySelectorAll('.view:not([hidden]) .panel .body > svg'), function (sv) {
+    var b = sv.parentNode, av = Math.floor(b.getBoundingClientRect().bottom - sv.getBoundingClientRect().top - 2), h = +sv.getAttribute('height'), w = +sv.getAttribute('width');
+    if (!h || !w || av >= h || av < 40) return; if (!sv.getAttribute('viewBox')) sv.setAttribute('viewBox', '0 0 ' + w + ' ' + h); sv.setAttribute('height', av); }); }
   function desborde() { return [].some.call(document.querySelectorAll('.view:not([hidden]) .panel .body > svg'), function (sv) { var b = sv.parentNode; return sv.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 3; }); }
   function renderAll() {
     renderBanner(); renderFbar();
