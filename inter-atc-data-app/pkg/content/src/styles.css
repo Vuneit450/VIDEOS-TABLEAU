@@ -318,7 +318,7 @@ select{min-width:140px;padding:3px 6px}
    rejillas de gráficas reparten el resto (mín. 260 / 240 px). */
 #vDir{flex:1 1 0;min-height:0}
 #vDir .grid{flex-shrink:1}
-#vDir .grid.ga0{flex:0 1 auto!important;min-height:0!important;max-height:300px}
-#vDir #pXDir .body{overflow:auto}
+#vDir .grid.ga0{flex:0 0 auto!important;min-height:0!important;max-height:none}
+#vDir #pXDir .body{overflow:visible}
 #vDir .gd1{flex:1.15;min-height:260px}
 #vDir .gd2{flex:1;min-height:240px}

@@ -867,12 +867,25 @@
     // hasta data-valor con sobreimpulso. Sin aguja el efecto no hace nada: por
     // eso la dona de espera la lleva puesta y no solo el data-fx.
     if (opts.aguja && opts.valor != null) {
-      var L = R * 0.72;
+      var L = r0 * 0.92;
       var ag = s('polygon', { points: (cx - L) + ',' + cy + ' ' + cx + ',' + (cy - 5) + ' ' + cx + ',' + (cy + 5), fill: '#16203a', 'pointer-events': 'none', 'data-fx-aguja': '1' });
       svg.appendChild(ag);
     }
+    // Con aguja, la etiqueta baja a la mitad inferior del hueco (la aguja solo
+    // recorre el semicírculo superior) para que no se encimen.
+    if (opts.aguja && opts.valor != null) {
+      svg.appendChild(s('circle', { cx: cx, cy: cy, r: 5, fill: '#16203a', 'pointer-events': 'none' }));
+      // valor en la mitad inferior del hueco; el subtítulo («NS de …») no cabe en la cuerda del
+      // hueco en paneles chicos: va como rótulo de la leyenda.
+      var fz = Math.max(12, Math.min(r0 * 0.4, 30));
+      svg.appendChild(s('text', { x: cx, y: cy + 6 + fz, 'text-anchor': 'middle', 'font-size': fz, 'font-weight': 800, fill: '#16203a' }, center));
+      var lx0 = side ? cx + R + 22 : 10, ly0 = side ? cy - items.length * 11 - 14 : R * 2 + 12;
+      if (side) svg.appendChild(s('text', { x: lx0, y: ly0, 'font-size': 10.5, 'font-weight': 700, class: 'ax' }, 'Aguja = ' + sub + ' (' + center + ')'));
+      else { var st = s('text', { x: cx, y: cy + 6 + fz + 12, 'text-anchor': 'middle', 'font-size': 9.5, class: 'ax' }, sub); svg.appendChild(st); }
+    } else {
     svg.appendChild(s('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': Math.max(15, R * 0.26), 'font-weight': 800, fill: '#16203a' }, center));
     svg.appendChild(s('text', { x: cx, y: cy + 4 + Math.max(14, R * 0.2), 'text-anchor': 'middle', 'font-size': 10.5, class: 'ax' }, sub));
+    }
     body.appendChild(svg);
   }
   function renderEspera() {
@@ -1529,6 +1542,10 @@
     if (!window.tableau || !tableau.extensions) { $('sub').textContent = 'No se cargó la API de extensiones de Tableau.'; return; }
     tableau.extensions.initializeAsync().then(function () {
       try { var wn = tableau.extensions.worksheetContent.worksheet.name || ''; if (/operaci/i.test(wn)) state.view = 'op'; else if (/asesor|gestor/i.test(wn)) state.view = 'gest'; else if (/an[aá]lisis/i.test(wn)) state.view = 'ana'; } catch (e) { /* Dirección */ }
+      // Piso en vivo y tableros Portada / Piso 3D (src/piso-vivo.js): expone la lista
+      // de fuentes y avisa que la API ya está lista.
+      window.__daDS = getDataSources; window.__daState = state;
+      try { window.dispatchEvent(new Event('da-listo')); } catch (e) { /* sin piso-vivo */ }
       return Promise.all(ORDER.map(load));
     }).catch(function (err) { $('sub').textContent = 'No se pudo iniciar la extensión: ' + ((err && err.message) || err); });
   }
