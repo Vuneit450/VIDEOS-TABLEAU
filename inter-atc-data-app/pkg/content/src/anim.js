@@ -226,11 +226,11 @@
       }
       // Decisión 3 (2026-11-24): el embudo temporal puro (recibidas → atendidas → a tiempo)
       // termina en 74,4 %, no en un resto pequeño. Lo que define un embudo es el
-      // estrechamiento monótono y centrado (ya exigido arriba: cada etapa ≥3 % más
+      // estrechamiento monótono y centrado (ya exigido arriba: cada etapa ≥3% más
       // angosta que la anterior), no un resto final pequeño: basta con que la última
-      // etapa sea ≤85 % de la primera (antes ≤60 %, regla pensada para embudos
+      // etapa sea ≤85% de la primera (antes ≤60 %, regla pensada para embudos
       // anidados que terminan en un subconjunto pequeño). Los datos no se tocaron:
-      // 12.963/15.618 = 83,0 % y 11.614/15.618 = 74,4 %. Un apilado casi plano
+      // 12.963/15.618 = 83,0% y 11.614/15.618 = 74,4%. Un apilado casi plano
       // (p. ej. 100 → 98 → 97) sigue sin clasificar.
       if (esEmbudo && fb[fb.length - 1].width > fb[0].width * 0.85) esEmbudo = false;
     }
@@ -360,8 +360,8 @@ function parseES(raw) {
   var neg = s.charAt(0) === '-'; if (neg || s.charAt(0) === '+') s = s.slice(1);
   var ld = s.lastIndexOf('.'), lc = s.lastIndexOf(','), decSep = null, ent;
   if (ld >= 0 && lc >= 0) decSep = ld > lc ? '.' : ',';
-  else if (lc >= 0) decSep = ',';
-  else if (ld >= 0) { var tras = s.length - ld - 1; if (!(s.split('.').length > 2 || (tras === 3 && s.slice(0, ld) !== '0'))) decSep = '.'; }
+  else if (lc >= 0) { var trc = s.length - lc - 1; if (!(s.split(',').length > 2 || (trc === 3 && s.slice(0, lc) !== '0'))) decSep = ','; } // 5 dic: "2,700" = miles (es-MX)
+  else if (ld >= 0) { if (s.split('.').length < 3) decSep = '.'; } // 5 dic: el punto es decimal ("96.8")
   if (decSep) { var pp = s.split(decSep); ent = pp[0].replace(/[.,]/g, '') + '.' + (pp[1] || ''); }
   else ent = s.replace(/[.,]/g, '');
   var val = parseFloat((neg ? '-' : '') + ent);
@@ -664,8 +664,8 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
   // (Intl 'es-MX' formatea anglosajón — "15,618.4" — así que no se usa.)
   function fmtES(n, dec) {
     var neg = n < 0, a = Math.abs(n), f = a.toFixed(dec == null ? 1 : dec), p = f.split('.');
-    var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return (neg ? '-' : '') + ent + (p[1] ? ',' + p[1] : '');
+    var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + ent + (p[1] ? '.' + p[1] : '');
   }
   function fmtES01(n) { var r = Math.round(n * 10) / 10; return fmtES(r, (r % 1 === 0) ? 0 : 1); } // 0-1 decimales: 90 → "90", 89,6 → "89,6", 99,96 → "100" (como el Intl anterior)
   function formatear(kpi) {
@@ -675,8 +675,8 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
       if (typeof v === 'string') return v;
       var s = Math.round(+v || 0); return Math.floor(s / 60) + ':' + pad(s % 60);
     }
-    if (kpi.formato === 'porcentaje1') return fmtES01(+v) + ' %';
-    if (kpi.formato === 'porcentaje0') return fmtES(+v, 0) + ' %';
+    if (kpi.formato === 'porcentaje1') return fmtES01(+v) + '%';
+    if (kpi.formato === 'porcentaje0') return fmtES(+v, 0) + '%';
     if (kpi.formato === 'decimal1') return fmtES01(+v);
     return fmtES(+v, 0); // 'entero' (por defecto)
   }
@@ -802,14 +802,14 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
 //   Peso de la cartera i en el problema = demoradas_i / demoradas_global * 100.
 //   Ranking: se ordena por APORTE (volumen × brecha), NO por el NS peor. Una cartera pequeña con
 //     NS muy bajo aporta poco; una grande con NS mediocre aporta mucho (ver JAC en el ejemplo).
-//   Causa identificada solo si alguna cartera concentra ≥ 50 % de las demoradas; si no, la
+//   Causa identificada solo si alguna cartera concentra ≥ 50% de las demoradas; si no, la
 //     narrativa dice literalmente "causa no identificada".
 //
 // CONTRATO DE DATOS (la fuente debe entregar): dos periodos (actual + anterior) por KPI
 //   (NS, abandono, NPS, recibidas, atendidas) y datos por cartera con ofrecidas y atendidas a
 //   tiempo (las demoradas se derivan). Historia de NS de los últimos 6 periodos para el sparkline.
 //   OJO: las cifras titulares de recibidas (15.618) y atendidas (12.963) son OTRO corte y NO
-//   derivan el NS: 12.963/15.618 = 83,0 %, no 89,6 %. El NS se calcula solo con ofrecidas/atendidas
+//   derivan el NS: 12.963/15.618 = 83,0 %, no 89,6%. El NS se calcula solo con ofrecidas/atendidas
 //   a tiempo de la base NS (13.000 / 11.651 en el ejemplo).
 (function () {
   'use strict';
@@ -817,12 +817,12 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
   // ---------- Formato español determinista (miles con punto, decimales con coma) ----------
   function fmt(n, dec) {
     var neg = n < 0, a = Math.abs(n), f = a.toFixed(dec == null ? 1 : dec), p = f.split('.');
-    var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return (neg ? '-' : '') + ent + (p[1] ? ',' + p[1] : '');
+    var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + ent + (p[1] ? '.' + p[1] : '');
   }
   function fmtPts(d) { return (d > 0 ? '+' : d < 0 ? '-' : '') + fmt(Math.abs(d), 1); } // "+0,6" / "-0,4" / "0,0"
-  function fmtPct(n, dec) { return fmt(n, dec) + ' %'; }
-  function fmtCorto(n) { return fmt(n, 1).replace(/,0$/, ''); } // 5,0 → 5; 4,7 → 4,7
+  function fmtPct(n, dec) { return fmt(n, dec) + '%'; }
+  function fmtCorto(n) { return fmt(n, 1).replace(/\.0$/, ''); } // 5,0 → 5; 4,7 → 4,7
 
   // ---------- Cálculo determinista ----------
   function calcular(d) {
@@ -834,8 +834,8 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     var carteras = (d.carteras || []).map(function (c) {
       var dem = c.ofrecidas - c.aTiempo;
       return { nombre: c.nombre, ofrecidas: c.ofrecidas, aTiempo: c.aTiempo, demoradas: dem,
-        // NS de la cartera a 1 decimal con redondeo decimal exacto: 3182/4000 = 79,55 % → 79,6 %;
-        // el float 79,5499… daría 79,5 % con toFixed. (El NS global sí va sin redondear.)
+        // NS de la cartera a 1 decimal con redondeo decimal exacto: 3182/4000 = 79,55% → 79,6 %;
+        // el float 79,5499… daría 79,5% con toFixed. (El NS global sí va sin redondear.)
         ns: Math.round(c.aTiempo * 1000 / c.ofrecidas) / 10, peso: D ? dem / D * 100 : 0, aporte: dem / O * 100 };
     });
     var ranking = carteras.slice().sort(function (a, b) { return b.aporte - a.aporte; });
@@ -844,7 +844,7 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     var sO = carteras.reduce(function (s, c) { return s + c.ofrecidas; }, 0);
     var sA = carteras.reduce(function (s, c) { return s + c.aTiempo; }, 0);
     if (carteras.length && (sO !== O || sA !== A)) avisos.push('Las carteras no suman el global (ofrecidas ' + sO + ' vs ' + O + '; a tiempo ' + sA + ' vs ' + A + ').');
-    if (Math.abs(ns - act.ns) > 0.05) avisos.push('El NS titular (' + fmt(act.ns, 1) + ' %) no coincide con aTiempo/ofrecidas (' + fmt(ns, 1) + ' %).');
+    if (Math.abs(ns - act.ns) > 0.05) avisos.push('El NS titular (' + fmt(act.ns, 1) + '%) no coincide con aTiempo/ofrecidas (' + fmt(ns, 1) + '%).');
     return { meta: meta, ofrecidas: O, aTiempo: A, demoradas: D, ns: ns, nsTitular: act.ns,
       deltaNs: nsAnt == null ? null : ns - nsAnt, nsAnterior: nsAnt, faltan: faltan,
       abandono: act.abandono, abandonoAnterior: ant.abandono, limiteAbandono: d.limiteAbandono,
@@ -860,24 +860,24 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     var f1, f2, f3, delta = r.deltaNs, mesAnt = d.mesAnterior || 'el periodo anterior';
     var dir = delta == null ? '' : (delta > 0.005 ? 'subió ' + fmtPts(delta) + ' pts contra ' + mesAnt + ', a ' :
       delta < -0.005 ? 'bajó ' + fmtPts(delta) + ' pts contra ' + mesAnt + ', a ' : 'se mantuvo en ');
-    var metaTxt = r.ns >= r.meta ? 'sobre la meta del ' + fmt(r.meta, 0) + ' %.' : 'aún bajo la meta del ' + fmt(r.meta, 0) + ' %.';
+    var metaTxt = r.ns >= r.meta ? 'sobre la meta del ' + fmt(r.meta, 0) + '%.' : 'aún bajo la meta del ' + fmt(r.meta, 0) + '%.';
     f1 = delta == null ? 'El NS está en ' + fmtPct(r.ns, 1) + ', ' + metaTxt
       : 'El NS ' + dir + fmtPct(r.ns, 1) + ', ' + metaTxt;
     if (!r.carteras.length) {
       f2 = 'Causa no identificada: no hay datos por cartera para localizar la causa.';
     } else if (r.top.peso < UMBRAL_CONCENTRACION) {
-      f2 = 'Causa no identificada: ninguna cartera concentra la mitad o más de las demoradas (la mayor, ' + r.top.nombre + ', concentra ' + fmt(r.top.peso, 1) + ' %).';
+      f2 = 'Causa no identificada: ninguna cartera concentra la mitad o más de las demoradas (la mayor, ' + r.top.nombre + ', concentra ' + fmt(r.top.peso, 1) + '%).';
     } else {
-      f2 = r.top.nombre + ' concentra ' + fmt(r.top.demoradas, 0) + ' de ' + fmt(r.demoradas, 0) + ' demoradas (' + fmt(r.top.peso, 1) + ' %).';
+      f2 = r.top.nombre + ' concentra ' + fmt(r.top.demoradas, 0) + ' de ' + fmt(r.demoradas, 0) + ' demoradas (' + fmt(r.top.peso, 1) + '%).';
     }
     if (r.abandono >= r.limiteAbandono) {
-      f3 = 'El abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', sobre el límite del ' + fmtCorto(r.limiteAbandono) + ' %.';
+      f3 = 'El abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', sobre el límite del ' + fmtCorto(r.limiteAbandono) + '%.';
     } else if (r.abandono >= r.limiteAbandono - 0.5) {
-      f3 = 'El abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', cerca del límite del ' + fmtCorto(r.limiteAbandono) + ' %.';
+      f3 = 'El abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', cerca del límite del ' + fmtCorto(r.limiteAbandono) + '%.';
     } else if (r.faltan > 0) {
-      f3 = 'Faltan ' + fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar a la meta del ' + fmt(r.meta, 0) + ' %.';
+      f3 = 'Faltan ' + fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar a la meta del ' + fmt(r.meta, 0) + '%.';
     } else {
-      f3 = 'Meta del ' + fmt(r.meta, 0) + ' % alcanzada; el abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', dentro del límite.';
+      f3 = 'Meta del ' + fmt(r.meta, 0) + '% alcanzada; el abandono >5 s está en ' + fmtPct(r.abandono, 1) + ', dentro del límite.';
     }
     return [f1, f2, f3];
   }
@@ -899,8 +899,8 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
   }
 
   // ---------- Datos de ejemplo (INTER ATC, nov 2026; titulares reales, base NS de ejemplo) ----------
-  // Base NS: ofrecidas 13.000, a tiempo 11.651, demoradas 1.349 → NS 89,623 % → 89,6 %; faltan ceil(11.700−11.651)=49.
-  // Recibidas 15.618 / atendidas 12.963 son OTRO corte (12.963/15.618 = 83,0 %) y NO entran en el NS.
+  // Base NS: ofrecidas 13.000, a tiempo 11.651, demoradas 1.349 → NS 89,623% → 89,6 %; faltan ceil(11.700−11.651)=49.
+  // Recibidas 15.618 / atendidas 12.963 son OTRO corte (12.963/15.618 = 83,0%) y NO entran en el NS.
   var EJEMPLO_INTER_ATC = {
     titulo: 'INTER ATC · nov 2026', meta: 90, mesAnterior: 'octubre', limiteAbandono: 5,
     actual: { ns: 89.6, ofrecidas: 13000, aTiempo: 11651, abandono: 4.7, nps: 34.1, recibidas: 15618, atendidas: 12963 },
@@ -911,7 +911,7 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
       { nombre: 'Coppel', ofrecidas: 3500, aTiempo: 3255 },   // D 245, NS 93,0 %, peso 18,2 %, aporte 1,88
       { nombre: 'Liverpool', ofrecidas: 2500, aTiempo: 2350 }, // D 150, NS 94,0 %, peso 11,1 %, aporte 1,15
       { nombre: 'Crediauto', ofrecidas: 1500, aTiempo: 1425 }, // D 75, NS 95,0 %, peso 5,6 %, aporte 0,58
-      { nombre: 'JAC', ofrecidas: 500, aTiempo: 450 },        // D 50, NS 90,0 % (2.º peor) pero aporte solo 0,38: queda FUERA del top 3
+      { nombre: 'JAC', ofrecidas: 500, aTiempo: 450 },        // D 50, NS 90,0% (2.º peor) pero aporte solo 0,38: queda FUERA del top 3
       { nombre: 'Empleados', ofrecidas: 1000, aTiempo: 989 }  // D 11, NS 98,9 %, peso 0,8 %, aporte 0,08
     ] // Sumas: ofrecidas 13.000, a tiempo 11.651, demoradas 1.349; aportes 6,29+1,88+1,15+0,58+0,38+0,08 = 10,36 redondeado (exacto 10,38 = 100−89,62; 0,02 pts de redondeo).
   };
@@ -921,12 +921,12 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     anterior: { ns: 89.0, abandono: 4.2, nps: 29.0, recibidas: 13900, atendidas: 12400 },
     historiaNs: [88.1, 88.6, 88.9, 88.5, 89.0, 90.0],
     carteras: [
-      { nombre: 'Cartera A', ofrecidas: 3000, aTiempo: 2664 }, // D 336, peso 28,0 %
-      { nombre: 'Cartera B', ofrecidas: 2800, aTiempo: 2500 }, // D 300, peso 25,0 %
-      { nombre: 'Cartera C', ofrecidas: 2600, aTiempo: 2336 }, // D 264, peso 22,0 %
-      { nombre: 'Cartera D', ofrecidas: 2000, aTiempo: 1820 }, // D 180, peso 15,0 %
-      { nombre: 'Cartera E', ofrecidas: 1600, aTiempo: 1480 }  // D 120, peso 10,0 %
-    ] // Demoradas 1.200; la mayor concentra 28,0 % < 50 % → causa no identificada. Meta alcanzada (N = 0).
+      { nombre: 'Cartera A', ofrecidas: 3000, aTiempo: 2664 }, // D 336, peso 28,0%
+      { nombre: 'Cartera B', ofrecidas: 2800, aTiempo: 2500 }, // D 300, peso 25,0%
+      { nombre: 'Cartera C', ofrecidas: 2600, aTiempo: 2336 }, // D 264, peso 22,0%
+      { nombre: 'Cartera D', ofrecidas: 2000, aTiempo: 1820 }, // D 180, peso 15,0%
+      { nombre: 'Cartera E', ofrecidas: 1600, aTiempo: 1480 }  // D 120, peso 10,0%
+    ] // Demoradas 1.200; la mayor concentra 28,0% < 50% → causa no identificada. Meta alcanzada (N = 0).
   };
 
   // ---------- Render (DOM; consulta LifeFX.reducido en cada render, nunca lo cachea) ----------
@@ -954,9 +954,9 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     sub.appendChild(el('span', 'lifeDirAnt', ' anterior: ' + fmtPct(r.nsAnterior, 1) + ' (' + (d.mesAnterior || '') + ')'));
     kpi.appendChild(sub);
     var sp = document.createElement('div'); sp.className = 'lifeDirSparkWrap'; sp.innerHTML = sparkline(r.historiaNs, r.meta, 220, 40); kpi.appendChild(sp);
-    kpi.appendChild(el('div', 'lifeDirMeses', 'jun  jul  ago  sep  oct  nov · línea punteada: meta 90 %'));
+    kpi.appendChild(el('div', 'lifeDirMeses', 'jun  jul  ago  sep  oct  nov · línea punteada: meta 90%'));
     var cierre = el('div', 'lifeDirCierre' + (reducido() ? '' : ' lifeDirPulso'),
-      r.faltan > 0 ? 'Faltan ' + fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar al ' + fmt(r.meta, 0) + ' %.' : 'Meta del ' + fmt(r.meta, 0) + ' % alcanzada.');
+      r.faltan > 0 ? 'Faltan ' + fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar al ' + fmt(r.meta, 0) + '%.' : 'Meta del ' + fmt(r.meta, 0) + '% alcanzada.');
     kpi.appendChild(cierre);
     host.appendChild(kpi);
     var mini = el('div', 'lifeDirMini');
@@ -973,13 +973,13 @@ LifeFX.global('datos-vivo', { descripcion: 'Sello "Actualizado HH:MM · hace X m
     var tb = document.createElement('tbody');
     r.ranking.slice(0, 3).forEach(function (c, i) {
       var tr = document.createElement('tr');
-      [[String(i + 1)], [c.nombre], [fmtPct(c.ns, 1)], [fmt(c.demoradas, 0) + ' (' + fmt(c.peso, 1) + ' %)'], [fmt(c.aporte, 2) + ' pts']].forEach(function (cell, j) {
+      [[String(i + 1)], [c.nombre], [fmtPct(c.ns, 1)], [fmt(c.demoradas, 0) + ' (' + fmt(c.peso, 1) + '%)'], [fmt(c.aporte, 2) + ' pts']].forEach(function (cell, j) {
         var td = document.createElement(j === 1 ? 'th' : 'td'); td.textContent = cell[0]; tr.appendChild(td);
       });
       tb.appendChild(tr);
     });
     t.appendChild(tb); host.appendChild(t);
-    host.appendChild(el('div', 'lifeDirNota', 'Aporte i = demoradas_i / ofrecidas_global × 100. Suma de las 6 carteras: ' + fmt(r.sumaAportes, 2) + ' pts = 100 − ' + fmt(r.ns, 2) + ' (redondeo a 2 decimales: ±0,02 pts). Ordenado por aporte, no por NS: JAC tiene el 2.º peor NS (90,0 %) pero solo 500 ofrecidas y aporte 0,38, así que queda fuera del top 3.'));
+    host.appendChild(el('div', 'lifeDirNota', 'Aporte i = demoradas_i / ofrecidas_global × 100. Suma de las 6 carteras: ' + fmt(r.sumaAportes, 2) + ' pts = 100 − ' + fmt(r.ns, 2) + ' (redondeo a 2 decimales: ±0,02 pts). Ordenado por aporte, no por NS: JAC tiene el 2.º peor NS (90,0%) pero solo 500 ofrecidas y aporte 0,38, así que queda fuera del top 3.'));
   }
   function mostrarNarrativa(host, d, segundo) {
     var r = calcular(d), frases = narrativa(r, d);
@@ -1198,12 +1198,8 @@ LifeFX.global('entrada', { descripcion: 'Animación de entrada de cada gráfica 
     var neg = s.charAt(0) === '-'; if (neg || s.charAt(0) === '+') s = s.slice(1);
     var ld = s.lastIndexOf('.'), lc = s.lastIndexOf(','), decSep = null, miles = false, dec = 0, ent;
     if (ld >= 0 && lc >= 0) { decSep = ld > lc ? '.' : ','; miles = true; }
-    else if (lc >= 0) { decSep = ','; }
-    else if (ld >= 0) {
-      var tras = s.length - ld - 1;
-      if (s.split('.').length > 2 || (tras === 3 && s.slice(0, ld) !== '0')) miles = true; // miles: "15.618", "1.234.567"
-      else decSep = '.'; // decimal heredado: "89.6", "1.25"
-    }
+    else if (lc >= 0) { var trc = s.length - lc - 1; if (s.split(',').length > 2 || (trc === 3 && s.slice(0, lc) !== '0')) miles = true; else decSep = ','; } // 5 dic: "2,700" = miles
+    else if (ld >= 0) { if (s.split('.').length > 2) miles = true; else decSep = '.'; } // 5 dic: el punto es decimal
     if (decSep) { var pp = s.split(decSep); dec = (pp[1] || '').length; ent = pp[0].replace(/[.,]/g, '') + '.' + (pp[1] || ''); }
     else ent = s.replace(/[.,]/g, '');
     var val = parseFloat((neg ? '-' : '') + ent);
@@ -1213,8 +1209,8 @@ LifeFX.global('entrada', { descripcion: 'Animación de entrada de cada gráfica 
   // fmtES: número → texto español con `dec` decimales; `group` pone punto de miles.
   function fmtES(n, dec, group) {
     var neg = n < 0, a = Math.abs(n), f = a.toFixed(dec == null ? 1 : dec), p = f.split('.');
-    var ent = group ? p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') : p[0];
-    return (neg ? '-' : '') + ent + (p[1] ? ',' + p[1] : '');
+    var ent = group ? p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') : p[0];
+    return (neg ? '-' : '') + ent + (p[1] ? '.' + p[1] : '');
   }
 
   // Contador: anima la parte numérica de una cifra conservando su formato ("$42 K", "89,6 %", "15.618").
@@ -1635,7 +1631,7 @@ LifeFX.efecto('latido', { titulo: 'Latido', para: ['burbujas'], costo: 'muy bajo
 // (toLocaleString('es-MX') formatea anglosajón — "98.6" — así que no se usa.)
 function fmtES01(n) {
   var r = Math.round(n * 10) / 10, neg = r < 0, a = Math.abs(r), dec = (r % 1 === 0) ? 0 : 1, f = a.toFixed(dec), p = f.split('.');
-  return (neg ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
+  return (neg ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : '');
 } // 0-1 decimales: 90 → "90", 98,6 → "98,6", 99,96 → "100" (como el toLocaleString anterior)
 LifeFX.efecto('linea-meta', { titulo: 'Línea de meta', para: ['lineas', 'barras-v', 'barras-h'], costo: 'muy bajo', descripcion: 'Dibuja la línea de meta con la zona de pico sombreada y marca el máximo y el mínimo.', aplicar: function (c) {
   var u = c.u, svg = c.svg;
@@ -1675,7 +1671,7 @@ LifeFX.efecto('linea-meta', { titulo: 'Línea de meta', para: ['lineas', 'barras
     line = u.mk('line', { x1: x0, y1: pos, x2: x1, y2: pos, stroke: '#eda100', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'data-life-meta': 'linea' });
     label = u.mk('text', { x: x1, y: Math.max(11, pos - 5), 'text-anchor': 'end', 'font-size': 10.5, fill: '#a35b00', 'data-life-meta': 'etiqueta' });
   }
-  label.textContent = 'Meta ' + (isFinite(meta) ? fmtES01(meta) + (attr('unidad') || (attr('formato') === 'pct' || cfg.formato === 'pct' ? ' %' : '')) : '');
+  label.textContent = 'Meta ' + (isFinite(meta) ? fmtES01(meta) + (attr('unidad') || (attr('formato') === 'pct' || cfg.formato === 'pct' ? '%' : '')) : '');
   L.appendChild(shade); L.appendChild(line); L.appendChild(label);
   // La línea de meta respira suave (patrón meta-pulso) para que el ojo la encuentre sin tapar el dato;
   // la zona y las marcas quedan fijas. body.noanim (reducir movimiento) apaga la animación por CSS.
@@ -1695,8 +1691,8 @@ LifeFX.efecto('linea-meta', { titulo: 'Línea de meta', para: ['lineas', 'barras
       var len = 0; try { len = p.getTotalLength(); } catch (e) { return; }
       for (var d = 0; d <= len; d += Math.max(2, len / 80)) { var pt; try { pt = p.getPointAtLength(d); } catch (e) { continue; } if (!pMax || pt.y < pMax.y) pMax = pt; if (!pMin || pt.y > pMin.y) pMin = pt; }
     });
-    if (pMax) { var v = valAt(pMax.y); marca(pMax.x, pMax.y, v != null ? 'máx ' + fmtES01(v) + ' %' : 'máx', '#1baf7a'); }
-    if (pMin && (!pMax || Math.abs(pMin.x - pMax.x) > 12 || Math.abs(pMin.y - pMax.y) > 12)) { var v2 = valAt(pMin.y); marca(pMin.x, pMin.y, v2 != null ? 'mín ' + fmtES01(v2) + ' %' : 'mín', '#e34948'); }
+    if (pMax) { var v = valAt(pMax.y); marca(pMax.x, pMax.y, v != null ? 'máx ' + fmtES01(v) + '%' : 'máx', '#1baf7a'); }
+    if (pMin && (!pMax || Math.abs(pMin.x - pMax.x) > 12 || Math.abs(pMin.y - pMax.y) > 12)) { var v2 = valAt(pMin.y); marca(pMin.x, pMin.y, v2 != null ? 'mín ' + fmtES01(v2) + '%' : 'mín', '#e34948'); }
   } else if (c.tipo === 'barras-v' || c.tipo === 'barras-h') {
     var best = null, worst = null;
     c.marks.forEach(function (r) {
@@ -2265,8 +2261,8 @@ LifeFX.reducidoAhora = function () {
 // (toLocaleString('es-MX') formatea anglosajón — "89.6", "15,618" — así que no se usa.)
 function fmtES(n, dec) {
   var neg = n < 0, a = Math.abs(n), f = a.toFixed(dec == null ? 1 : dec), p = f.split('.');
-  var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return (neg ? '-' : '') + ent + (p[1] ? ',' + p[1] : '');
+  var ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + ent + (p[1] ? '.' + p[1] : '');
 }
 function fmtES01(n) { var r = Math.round(n * 10) / 10; return fmtES(r, (r % 1 === 0) ? 0 : 1); } // 0-1 decimales: 90 → "90", 89,6 → "89,6", 99,96 → "100" (como el toLocaleString anterior)
 // parseES: entiende "89,6" (= 89.6) y "15.618" (= 15618) y, por compatibilidad, el
@@ -2279,8 +2275,8 @@ function parseES(raw) {
   var neg = s.charAt(0) === '-'; if (neg || s.charAt(0) === '+') s = s.slice(1);
   var ld = s.lastIndexOf('.'), lc = s.lastIndexOf(','), decSep = null, dec = 0, ent;
   if (ld >= 0 && lc >= 0) decSep = ld > lc ? '.' : ',';
-  else if (lc >= 0) decSep = ',';
-  else if (ld >= 0) { var tras = s.length - ld - 1; if (!(s.split('.').length > 2 || (tras === 3 && s.slice(0, ld) !== '0'))) decSep = '.'; }
+  else if (lc >= 0) { var trc = s.length - lc - 1; if (!(s.split(',').length > 2 || (trc === 3 && s.slice(0, lc) !== '0'))) decSep = ','; } // 5 dic: "2,700" = miles (es-MX)
+  else if (ld >= 0) { if (s.split('.').length < 3) decSep = '.'; } // 5 dic: el punto es decimal ("96.8")
   if (decSep) { var pp = s.split(decSep); dec = (pp[1] || '').length; ent = pp[0].replace(/[.,]/g, '') + '.' + (pp[1] || ''); }
   else ent = s.replace(/[.,]/g, '');
   var val = parseFloat((neg ? '-' : '') + ent);
@@ -2291,7 +2287,7 @@ function parseES(raw) {
 function numES(x) { if (typeof x === 'number') return x; if (x == null) return NaN; var p = parseES(x); return p ? p.val : NaN; }
 function semFmt(v, formato) {
   if (formato === 'mmss') { var s = Math.round(v); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  if (formato === 'pct') return fmtES01(v) + ' %';
+  if (formato === 'pct') return fmtES01(v) + '%';
   return fmtES01(v);
 }
 function semDist(v, formato) {
@@ -2478,7 +2474,7 @@ LifeFX.efecto('semaforo', { titulo: 'Semáforo de umbrales', para: ['cifras'], c
 // del segmento repetido. Sin librerías externas.
 //
 // Uso en la app: <h2 data-texto-curvo data-velocidad="-28" data-curva="18">
-//   NIVEL DE SERVICIO • META 90 % • NOV 2026</h2>
+//   NIVEL DE SERVICIO • META 90% • NOV 2026</h2>
 // El scan de entrada.js lo activa solo (como a las cifras); también vale
 // LifeFX.textoCurvo(host) directo. Config: data-velocidad (px/s, default −28,
 // negativo = hacia la izquierda), data-curva (profundidad del arco en px,

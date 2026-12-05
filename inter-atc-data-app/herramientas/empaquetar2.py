@@ -7,7 +7,7 @@ C = B + 'piso/'
 add = {}
 def baja(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (piso-3d empaquetador)'})) as r: return r.read()
-for d in ['datos', 'personajes', 'catalogo', 'catalogo2', 'desbloqueables', 'herramientas']:
+for d in ['datos', 'personajes', 'catalogo', 'catalogo2', 'desbloqueables', 'herramientas', 'economia']:
     for r, ds, fs in os.walk(os.path.join(piso, d)):
         ds[:] = [x for x in ds if x not in ('anterior', '__pycache__')]
         for f in fs:
@@ -50,6 +50,27 @@ document.addEventListener('securitypolicyviolation',function(e){if(/workers\\.de
 av('inicio');var n=0,t=setInterval(function(){n++;if(window.__t&&__t.agentes&&__t.agentes.length){clearInterval(t);av('listo',__t.agentes.length)}else if(n>60){clearInterval(t);av('error','El piso no terminó de cargar')}},500);
 if(!/[?&]enTableau=1/.test(location.search)&&window.parent===window){addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.href='../index.html';a.textContent='← Volver al tablero';a.style.cssText='position:fixed;bottom:8px;right:8px;z-index:50;background:#1f63b8;color:#fff;padding:6px 12px;border-radius:6px;font:600 13px system-ui;text-decoration:none';document.body.appendChild(a)})}})();
 """).encode()
+# Vista del asesor (personaje, mascota, tienda) también dentro del paquete: «Ver como» abre aquí, sin github.io.
+VP = os.path.join(piso, 'vista-personaje.html')
+if os.path.exists(VP):
+    vh = open(VP, encoding='utf-8').read()
+    GH = 'https://vuneit450.github.io/portafolio/piso-3d/'
+    vh = vh.replace("var PISO_URL='" + GH + "';", "var PISO_URL='index.html?solo=1&enTableau=1';")
+    vh = vh.replace("var API_JSON='https://biblioteca.jesusjonathan171.workers.dev/api/inter-atc.json';", "var API_JSON='datos/inter-atc.json';")
+    vh = vh.replace(GH, '')
+    vh = vh.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', '<script src="src/three.min.js"></script>')
+    vh = vh.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>', '<script src="src/qrcode.min.js"></script>')
+    vh = re.sub(r'<link rel="preconnect"[^>]*>\s*', '', vh); vh = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>', '', vh)
+    add[C + 'src/fuentes.css'] = FONTCSS.encode()
+    mv = re.search(r'<style>(.*?)</style>', vh, re.S)
+    if mv: add[C + 'src/vp.css'] = mv.group(1).encode(); vh = vh[:mv.start()] + '<link rel="stylesheet" href="src/fuentes.css"><link rel="stylesheet" href="src/vp.css">' + vh[mv.end():]
+    nv = [0]
+    def vjs(mm):
+        nv[0] += 1; f = 'src/vp%d.js' % nv[0]; add[C + f] = mm.group(1).encode(); return '<script src="%s"></script>' % f
+    vh = re.sub(r'<script>(.*?)</script>', vjs, vh, flags=re.S)
+    vh = vh.replace('<head>', '<head>\n<script src="src/datos-pack.js"></script><script src="src/fetch-shim.js"></script>', 1)
+    assert 'github.io' not in vh and '<script>' not in vh, 'vista-personaje'
+    VPH = vh
 pk = {k[len(C):]: v.decode('utf-8') for k, v in add.items() if k.endswith('.json')}
 add[C + 'src/datos-pack.js'] = ('window.__PK=' + json.dumps(pk, ensure_ascii=False) + ';').encode('utf-8')
 add[C + 'src/fetch-shim.js'] = b"""(function(){var of=window.fetch;window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';
@@ -61,6 +82,7 @@ h = h.replace('<head>', '<head>\n<script src="src/diag.js"></script><script src=
 V = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M')
 h = re.sub(r'(src|href)="(src/[^"?]+)"', lambda m: '%s="%s?v=%s"' % (m.group(1), m.group(2), V), h)
 add[C + 'index.html'] = h.encode()
+if os.path.exists(VP): add[C + 'vista-personaje.html'] = re.sub(r'(src|href)="(src/[^"?]+)"', lambda m: '%s="%s?v=%s"' % (m.group(1), m.group(2), V), VPH).encode()
 corte = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=6)
 # El clic de #btnPiso lo atiende src/piso-vivo.js (iframe con datos vivos); esto queda de respaldo.
 PORT = os.environ.get('PORTADA', '/home/user/portafolio/inter-atc-portada/index.html')

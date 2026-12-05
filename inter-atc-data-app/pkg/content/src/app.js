@@ -441,7 +441,7 @@
   function hms(v) { if (v == null || !isFinite(v)) return 's/d'; v = Math.round(v); var m = Math.floor(v / 60), s2 = v % 60; return m ? m + ' min ' + (s2 < 10 ? '0' : '') + s2 + ' s' : s2 + ' s'; }
   function npsT(v) { return v == null ? 's/d' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1); }
   function pts(a, b) { return a == null || b == null ? null : (a - b) * 100; }
-  function dTxt(d, unit, invert) { if (d == null || !isFinite(d)) return null; return [invert ? -d : d, Math.abs(d).toFixed(1) + ' ' + unit, d >= 0]; }
+  function dTxt(d, unit, invert) { if (d == null || !isFinite(d)) return null; return [invert ? -d : d, Math.abs(d).toFixed(1) + (unit === '%' ? '%' : ' ' + unit), d >= 0]; }
 
   // ===== Asesores =====
   function asesR() { return (state.data.asesores || []).filter(function (r) { return (!state.linea || lineaDe(r.Campana) === state.linea) && (!state.camp || r.Campana === state.camp); }); }
@@ -707,19 +707,19 @@
     secD.appendChild(el('div', 'lifeDirTit', 'Delta y meta bajo la cifra'));
     var kpi = el('div', 'lifeDirKpi');
     kpi.appendChild(el('div', 'lifeDirL', 'Nivel de servicio'));
-    kpi.appendChild(el('div', 'lifeDirBig', D.fmt(r.ns, 1) + ' %'));
+    kpi.appendChild(el('div', 'lifeDirBig', D.fmt(r.ns, 1) + '%'));
     var sub = el('div', 'lifeDirSub');
     if (r.deltaNs == null) {
       sub.appendChild(el('span', 'lifeDirAnt', 'Sin mes anterior para comparar.'));
     } else {
       var flecha = r.deltaNs > 0.005 ? '↑' : r.deltaNs < -0.005 ? '↓' : '→';
       sub.appendChild(el('span', 'lifeDirDelta ' + (r.deltaNs > 0.005 ? 'lifeDirBien' : r.deltaNs < -0.005 ? 'lifeDirMal' : ''), flecha + ' ' + D.fmt(Math.abs(r.deltaNs), 1) + ' pts'));
-      sub.appendChild(el('span', 'lifeDirAnt', ' anterior: ' + D.fmt(r.nsAnterior, 1) + ' % (' + d.mesAnterior + ')'));
+      sub.appendChild(el('span', 'lifeDirAnt', ' anterior: ' + D.fmt(r.nsAnterior, 1) + '% (' + d.mesAnterior + ')'));
     }
     kpi.appendChild(sub);
     var sp = el('div', 'lifeDirSparkWrap'); sp.innerHTML = D.sparkline(r.historiaNs, r.meta, 220, 40); kpi.appendChild(sp);
-    kpi.appendChild(el('div', 'lifeDirMeses', 'últimos 6 meses · línea punteada: meta 90 %'));
-    kpi.appendChild(el('div', 'lifeDirCierre', r.faltan > 0 ? 'Faltan ' + D.fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar al ' + D.fmt(r.meta, 0) + ' %.' : 'Meta del ' + D.fmt(r.meta, 0) + ' % alcanzada.'));
+    kpi.appendChild(el('div', 'lifeDirMeses', 'últimos 6 meses · línea punteada: meta 90%'));
+    kpi.appendChild(el('div', 'lifeDirCierre', r.faltan > 0 ? 'Faltan ' + D.fmt(r.faltan, 0) + ' llamadas atendidas a tiempo para llegar al ' + D.fmt(r.meta, 0) + '%.' : 'Meta del ' + D.fmt(r.meta, 0) + '% alcanzada.'));
     secD.appendChild(kpi);
     host.appendChild(secD);
     // 19 · ranking por contribución (volumen × brecha = aporte en puntos).
@@ -730,7 +730,7 @@
     var tb = document.createElement('tbody');
     r.ranking.slice(0, 3).forEach(function (c, i) {
       var tr = document.createElement('tr');
-      [String(i + 1), c.nombre, D.fmt(c.ns, 1) + ' %', D.fmt(c.demoradas, 0) + ' (' + D.fmt(c.peso, 1) + ' %)', D.fmt(c.aporte, 2) + ' pts'].forEach(function (cell, j) {
+      [String(i + 1), c.nombre, D.fmt(c.ns, 1) + '%', D.fmt(c.demoradas, 0) + ' (' + D.fmt(c.peso, 1) + '%)', D.fmt(c.aporte, 2) + ' pts'].forEach(function (cell, j) {
         var td = document.createElement(j === 1 ? 'th' : 'td'); td.textContent = cell; tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -862,7 +862,7 @@
       svg.appendChild(s('text', { x: lx + 17, y: ly, 'font-size': 11.5, fill: '#16203a' }, it.k + ' · ' + fPct.format(it.v / tot) + ' · ' + (it.lbl != null ? it.lbl : fInt.format(it.v))));
     });
     // Ítem 21 (Aguja del medidor): la aguja apunta al NS sobre el semicírculo
-    // superior (0 % a la izquierda, 100 % a la derecha). Se dibuja apuntando a
+    // superior (0% a la izquierda, 100% a la derecha). Se dibuja apuntando a
     // la izquierda (ángulo π, posición de reposo del efecto) y LifeFX la barre
     // hasta data-valor con sobreimpulso. Sin aguja el efecto no hace nada: por
     // eso la dona de espera la lleva puesta y no solo el data-fx.
@@ -974,9 +974,9 @@
       ['Contexto', 'n1', 'TMO del mes ' + hms(k1.tmo) + ' = pendiente ' + hms(k1.pend) + ' + conversación ' + hms(k1.talk) + ' + espera ' + hms(k1.hold) + ' + poscierre ' + hms(k1.acw) + '.']
     ]);
     // Ítem 24 (Alarma de número, P1): si el peor abandono >5 s supera el rojo
-    // del glosario (>10 %), esa cifra late en rojo. En vivo (nov 2026) los
-    // peores son COPPEL VIDA 12,1 % y BIMBO 12,5 % — no CREDIAUTO/ASISTENCIAS
-    // (snapshot viejo de la propuesta: 16,7 % / 14,7 %); la alarma es por dato,
+    // del glosario (>10%), esa cifra late en rojo. En vivo (nov 2026) los
+    // peores son COPPEL VIDA 12,1% y BIMBO 12,5% — no CREDIAUTO/ASISTENCIAS
+    // (snapshot viejo de la propuesta: 16,7% / 14,7%); la alarma es por dato,
     // no por nombre, así que sigue al peor real de cada mes.
     if (byAb[0] && byAb[0].ab5 > 0.10) {
       var p2 = body.querySelector('.np.n2 p');
@@ -1268,22 +1268,24 @@
 
   // ================= ANÁLISIS =================
   function closed() { var m = months(), cur = curMonth(); return { by: m.by, ms: m.ms.filter(function (k) { return k < cur; }) }; }
+  // Análisis sigue al filtro de mes (Jonathan 5 dic): «Último mes» = el más reciente, aunque esté en curso.
+  function mesAna() { var c = months(), m1 = state.mes && c.by[state.mes] ? state.mes : c.ms[c.ms.length - 1], i = c.ms.indexOf(m1); return { by: c.by, ms: c.ms, m1: m1, m0: i > 0 ? c.ms[i - 1] : null, cur: m1 === curMonth() }; }
   function lastClosed() { var c = closed(), m1 = state.mes && c.by[state.mes] ? state.mes : c.ms[c.ms.length - 1], i = c.ms.indexOf(m1); return { by: c.by, ms: c.ms, m1: m1, m0: i > 0 ? c.ms[i - 1] : null }; }
   function renderExec() {
     var body = bodyOf('pExec', 'llamadas'); if (!body) return;
-    var lc = lastClosed(); if (!lc.m1) { msg(body, 'Sin meses cerrados.'); return; }
-    var k1 = kpis(lc.by[lc.m1]), k0 = lc.m0 ? kpis(lc.by[lc.m0]) : {}, fc = lc.ms.length >= 4 ? holt(lc.ms.map(function (k) { return lc.by[k].rec; }), 3) : [];
+    var lc = mesAna(); if (!lc.m1) { msg(body, 'Sin datos del mes.'); return; }
+    var k1 = kpis(lc.by[lc.m1]), k0 = lc.m0 ? kpis(lc.by[lc.m0]) : {}, cl = closed(), clM = cl.ms[cl.ms.length - 1], fc = cl.ms.length >= 4 ? holt(cl.ms.map(function (k) { return cl.by[k].rec; }), 3) : []; // el pronóstico usa solo meses cerrados
     var sp = spcData(), outs = sp.pts.filter(function (p) { return p.out; });
     execBlock(body, [
       { l: 'Nivel de servicio · ' + mesLabel(lc.m1), v: pc(k1.ns), st: stOf(semNS(k1.ns)), celebra: k1.ns != null && k1.ns >= 0.9, d: dTxt(pts(k1.ns, k0.ns), 'pts'), sub: 'Meta 90% · brecha ' + (k1.ns != null ? ((k1.ns - 0.9) * 100).toFixed(1) + ' pts' : 's/d') },
       { l: '% Abandono >5 s', v: pc(k1.ab5), st: stOf(semAB(k1.ab5)), d: dTxt(pts(k1.ab5, k0.ab5), 'pts', true), sub: fInt.format(k1.ab) + ' abandonadas' },
       { l: 'NPS', v: npsT(k1.nps), d: dTxt(pts(k1.nps, k0.nps), 'pts'), sub: fInt.format(k1.nn) + ' encuestas · FCR ' + pc(k1.fcr) },
-      { l: 'Pronóstico de llamadas · ' + (fc.length ? mesLabel(addMonth(lc.m1, 1)) : ''), v: fc.length ? fInt.format(fc[0].v) : 's/d', sub: fc.length ? 'Rango 80%: ' + fInt.format(fc[0].lo) + ' – ' + fInt.format(fc[0].hi) + ' (inferido)' : 'Se necesitan 4 meses' }
+      { l: 'Pronóstico de llamadas · ' + (fc.length ? mesLabel(addMonth(clM, 1)) : ''), v: fc.length ? fInt.format(fc[0].v) : 's/d', sub: fc.length ? 'Rango 80%: ' + fInt.format(fc[0].lo) + ' – ' + fInt.format(fc[0].hi) + ' (inferido)' : 'Se necesitan 4 meses' }
     ], [
-      ['Situación', 'n1', 'En ' + mesLabel(lc.m1, true) + ' (último mes cerrado) el NS fue ' + pc(k1.ns) + ' con ' + fInt.format(k1.rec) + ' llamadas recibidas; abandono >5 s de ' + pc(k1.ab5) + ' y TMO de ' + hms(k1.tmo) + '.'],
+      ['Situación', 'n1', 'En ' + mesLabel(lc.m1, true) + (lc.cur ? ' (mes en curso)' : '') + ' el NS fue ' + pc(k1.ns) + ' con ' + fInt.format(k1.rec) + ' llamadas recibidas; abandono >5 s de ' + pc(k1.ab5) + ' y TMO de ' + hms(k1.tmo) + '.'],
       ['Por qué', 'n2', (function () { if (!lc.m0) return 'Sin mes anterior.'; var b = bridgeData(lc.m1, lc.m0); return 'El NS cambió ' + ((k1.ns - k0.ns) * 100).toFixed(1) + ' pts: mezcla de campañas ' + (b.mix * 100).toFixed(1) + ' pts y desempeño dentro de las campañas ' + (b.des * 100).toFixed(1) + ' pts.'; })()],
       ['Riesgo', 'n3', outs.length ? 'El abandono >5 s salió de control en ' + outs.map(function (p) { return mesLabel(p.m); }).join(', ') + ': no es variación normal.' : 'El abandono >5 s se mantiene dentro de sus límites de control.'],
-      ['Qué hacer', 'n4', fc.length ? 'Planear plantilla para ~' + fInt.format(fc[0].v) + ' llamadas en ' + mesLabel(addMonth(lc.m1, 1), true) + ' (inferido) y usar el simulador para medir el efecto de bajar TMO o demoradas.' : 'Acumular más meses para pronosticar.']
+      ['Qué hacer', 'n4', fc.length ? 'Planear plantilla para ~' + fInt.format(fc[0].v) + ' llamadas en ' + mesLabel(addMonth(clM, 1), true) + ' (inferido) y usar el simulador para medir el efecto de bajar TMO o demoradas.' : 'Acumular más meses para pronosticar.']
     ]);
   }
   function bridgeData(m1, m0) {
@@ -1307,7 +1309,7 @@
     var porAses = !!state.camp;
     if (porAses) setHead('pBridge', campTit(), '¿Por qué cambió el NS de la cartera? Mezcla de asesores + desempeño de cada uno'); else setHead('pBridge');
     var body = bodyOf('pBridge', porAses ? 'asesores' : 'llamadas'); if (!body) return;
-    var lc = lastClosed(); if (!lc.m0) { msg(body, 'Se necesitan 2 meses cerrados.'); return; }
+    var lc = mesAna(); if (!lc.m0) { msg(body, 'Se necesita el mes anterior para comparar.'); return; }
     var k1, k0, b;
     if (porAses) { b = asesContrib(lc.m1, lc.m0); k1 = { ns: b.ns1 }; k0 = { ns: b.ns0 }; } else { k1 = kpis(lc.by[lc.m1]); k0 = kpis(lc.by[lc.m0]); b = bridgeData(lc.m1, lc.m0); }
     if (k1.ns == null || k0.ns == null) { msg(body, 'Sin llamadas atendidas en ' + mesLabel(lc.m0) + ' o ' + mesLabel(lc.m1) + ' con los filtros elegidos.'); return; }
@@ -1369,13 +1371,13 @@
       [['Nivel de servicio', pc(q.ns) + ' → ' + pc(ns2), semNS(ns2)], ['Horas de asesor liberadas', fInt.format(hrs) + ' h/mes ≈ ' + fte.toFixed(1) + ' FTE', C.s1], ['Llamadas que ya no se pierden', '+' + fInt.format(rec) + ' / mes', C.s3]].forEach(function (r) {
         var d = el('div', 'simr'); var sw = el('span', 'sw'); sw.style.background = r[2]; d.appendChild(sw); d.appendChild(el('span', null, r[0])); d.appendChild(el('b', null, r[1])); res.appendChild(d);
       });
-      // Ítem 33 (Impeccable Delight): cruzar el 90 % en el simulador es un hito
+      // Ítem 33 (Impeccable Delight): cruzar el 90% en el simulador es un hito
       // grande y merece una respuesta distintiva — solo mientras el ajuste lo
       // mantiene por encima de la meta (la base está por debajo). Nada de
       // celebraciones por un clic ordinario.
       if (q.ns != null && q.ns < 0.9 && ns2 != null && ns2 >= 0.9) {
         var filaNs = res.querySelector('.simr'); if (filaNs) filaNs.classList.add('sim-meta');
-        res.appendChild(el('p', 'sim-meta-txt', '¡Meta del 90 % alcanzada con este ajuste! El NS pasaría de ' + pc(q.ns) + ' a ' + pc(ns2) + '.'));
+        res.appendChild(el('p', 'sim-meta-txt', '¡Meta del 90% alcanzada con este ajuste! El NS pasaría de ' + pc(q.ns) + ' a ' + pc(ns2) + '.'));
       }
       res.appendChild(el('p', 'mut', 'Base: promedio de ' + last3.map(function (k) { return mesLabel(k); }).join(', ') + '. FTE = 160 h/mes. Estimación lineal (inferido).'));
     }
@@ -1433,7 +1435,7 @@
   function renderParetoAses() {
     setHead('pPareto', campTit(), 'Demoradas >20 s que atendió cada asesor · clase A = 80% · clic: ficha del asesor');
     var body = bodyOf('pPareto', 'asesores'); if (!body) return;
-    var lc = lastClosed(), m1 = lc.m1 || focusMes(), rows = asesCamp(m1).map(function (a) { a.pain = a.dem; return a; }).filter(function (a) { return a.pain > 0; }).sort(function (a, b) { return b.pain - a.pain; });
+    var lc = mesAna(), m1 = lc.m1 || focusMes(), rows = asesCamp(m1).map(function (a) { a.pain = a.dem; return a; }).filter(function (a) { return a.pain > 0; }).sort(function (a, b) { return b.pain - a.pain; });
     if (!rows.length) { msg(body, 'Sin llamadas demoradas de ' + state.camp + ' en ' + mesLabel(m1) + '.'); return; }
     var tot = rows.reduce(function (a, q) { return a + q.pain; }, 0), acc = 0; rows.forEach(function (q) { acc += q.pain; q.cum = acc / tot; q.cls = q.cum - q.pain / tot < 0.8 ? 'A' : (q.cum - q.pain / tot < 0.95 ? 'B' : 'C'); });
     var nA = rows.filter(function (q) { return q.cls === 'A'; }).length, show = rows.slice(0, 14);
@@ -1450,7 +1452,7 @@
     if (state.camp) return renderParetoAses();
     setHead('pPareto');
     var body = bodyOf('pPareto', 'llamadas'); if (!body) return;
-    var lc = lastClosed(), m1 = lc.m1 || focusMes(), rows = servRows(m1).map(function (q) { q.pain = q.dem + q.ab; return q; }).filter(function (q) { return q.pain > 0; }).sort(function (a, b) { return b.pain - a.pain; });
+    var lc = mesAna(), m1 = lc.m1 || focusMes(), rows = servRows(m1).map(function (q) { q.pain = q.dem + q.ab; return q; }).filter(function (q) { return q.pain > 0; }).sort(function (a, b) { return b.pain - a.pain; });
     if (!rows.length) { msg(body, 'Sin demoradas ni abandonadas en ' + mesLabel(m1) + '.'); return; }
     var tot = rows.reduce(function (a, q) { return a + q.pain; }, 0), acc = 0; rows.forEach(function (q) { acc += q.pain; q.cum = acc / tot; q.cls = q.cum - q.pain / tot < 0.8 ? 'A' : (q.cum - q.pain / tot < 0.95 ? 'B' : 'C'); });
     var nA = rows.filter(function (q) { return q.cls === 'A'; }).length, show = rows.slice(0, 14);
@@ -1508,7 +1510,7 @@
     pGTrend: { t: 'Evolución del asesor', q: 'Atendidas y TMO por mes.', l: 'Naranja = asesor; gris punteado = equipo.', h: 'Si el naranja sube, revisar sus llamadas.', sel: '#pGTrend' },
     pGPct: { t: 'Percentiles', q: '8 métricas contra el equipo.', l: 'Franja = 50% central; raya = mediana.', h: 'Rojo = área de mejora.', sel: '#pGPct' },
     pGMix: { t: 'Composición de su TMO', q: 'En qué se le va el tiempo por llamada.', l: 'Compara contra el equipo en el tooltip.', h: 'Ataca la parte más grande.', sel: '#pGMix' },
-    pExec: { t: 'Resumen ejecutivo', q: 'Último mes cerrado contra meta.', l: 'Texto calculado con los datos.', h: 'Léelo en 30 segundos.', sel: '#pExec' },
+    pExec: { t: 'Resumen ejecutivo', q: 'Mes del filtro contra meta.', l: 'Texto calculado con los datos.', h: 'Léelo en 30 segundos.', sel: '#pExec' },
     pBridge: { t: 'Puente del nivel de servicio', q: 'Por qué cambió el NS contra el mes anterior.', l: 'Mezcla = cambió el peso de las campañas (o de los asesores, con una cartera elegida); cada barra = desempeño de una campaña o asesor.', h: 'Ataca la barra roja más grande.', sel: '#pBridge' },
     pFcst: { t: 'Pronóstico de llamadas', q: 'Cuántas llamadas se esperan en 3 meses.', l: 'Punteado = estimado; banda = rango 80%.', h: 'Úsalo para planear plantilla; es estimación.', sel: '#pFcst' },
     pSim: { t: 'Simulador', q: '¿Cuánto vale mejorar?', l: 'Mueve los controles.', h: 'Úsalo para justificar acciones.', sel: '#pSim' },
