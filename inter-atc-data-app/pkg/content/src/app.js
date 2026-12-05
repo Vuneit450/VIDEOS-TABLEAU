@@ -701,7 +701,7 @@
     if (!window.LifeFX || !LifeFX.direccion || k1.ns == null || !k1.at) return;
     var D = LifeFX.direccion, d = buildDireccionData(m1, m0, k1, k0, sr), r = D.calcular(d);
     var host = el('div', 'lifeDirHost');
-    host.appendChild(el('div', 'lifeDirTit', d.titulo + ' · Dirección LifeFX'));
+    host.appendChild(el('div', 'lifeDirTit', d.titulo + ' · Dirección'));
     // 18 · delta y meta bajo la cifra (NS + sparkline + faltan para la meta).
     var secD = el('section', 'lifeDirSec');
     secD.appendChild(el('div', 'lifeDirTit', 'Delta y meta bajo la cifra'));
@@ -765,7 +765,7 @@
     var gap = k1.ns != null && k1.ns < 0.9 ? Math.ceil(k1.at * (0.9 - k1.ns)) : 0;
     execBlock(body, cards, [
       ['Situación', 'n1', 'En ' + mesLabel(m1, true) + (isCur ? ' (mes en curso)' : '') + ' entraron ' + fInt.format(k1.rec) + ' llamadas y se atendieron ' + fInt.format(k1.at) + ' (' + pc(k1.na) + '). El nivel de servicio fue ' + pc(k1.ns) + (k1.ns >= 0.9 ? ', en meta.' : ', debajo de la meta de 90%.')],
-      ['Por qué', 'n2', dNS == null ? 'Sin mes anterior para comparar.' : 'Contra ' + mesLabel(m0, true) + ' el NS ' + (dNS >= 0 ? 'subió ' : 'bajó ') + Math.abs(dNS).toFixed(1) + ' pts. ' + (worst && worst.des < 0 ? 'La campaña que más restó fue ' + worst.k + ' (' + (worst.des * 100).toFixed(1) + ' pts)' : '') + (best && best.des > 0 ? (worst && worst.des < 0 ? '; la que más sumó, ' : 'La que más sumó fue ') + best.k + ' (+' + (best.des * 100).toFixed(1) + ' pts).' : '.')],
+      ['Por qué', 'n2', dNS == null ? 'Sin mes anterior para comparar.' : 'Contra ' + mesLabel(m0, true) + ' el NS ' + (dNS >= 0 ? 'subió ' : 'bajó ') + Math.abs(dNS).toFixed(1) + ' pts. ' + (worst && worst.des * 100 <= -0.05 ? 'La campaña que más restó fue ' + worst.k + ' (' + (worst.des * 100).toFixed(1) + ' pts)' : '') + (best && best.des * 100 >= 0.05 ? (worst && worst.des * 100 <= -0.05 ? '; la que más sumó, ' : 'La que más sumó fue ') + best.k + ' (+' + (best.des * 100).toFixed(1) + ' pts).' : '.')],
       ['Riesgo', 'n3', (late && late.dem1 ? late.k + ' concentra ' + fInt.format(late.dem1) + ' de las ' + fInt.format(k1.dem) + ' llamadas demoradas. ' : '') + 'El abandono >5 s está en ' + pc(k1.ab5) + (k1.ab5 > 0.1 ? ' (rojo).' : k1.ab5 > 0.05 ? ' (amarillo).' : ' (verde).')],
       ['Decisión', 'n4', gap ? 'Para llegar a 90% hacía falta contestar a tiempo ~' + fInt.format(gap) + ' llamadas más. Reforzar la plantilla en las franjas pico de ' + (late ? late.k : 'la campaña con más demoradas') + ' (vista Operación).' : 'El NS está en meta: cuidar el abandono y el TMO para sostenerlo (vista Operación).']
     ]);
@@ -859,7 +859,7 @@
       var a1 = a0 + it.v / tot * Math.PI * 2; if (it.v > 0) { var p = s('path', { d: arc(cx, cy, r0, R, a0, Math.max(a0 + 0.002, a1 - 0.004)), fill: it.col, opacity: it.dim ? 0.3 : 1, class: 'hit' }); if (i === 0 && opts.valor != null) p.setAttribute('data-valor', opts.valor); bindTip(p, it.tip, it.col); if (it.click) p.addEventListener('click', it.click); svg.appendChild(p); } a0 = a1;
       var lx = side ? cx + R + 22 : 10, ly = side ? cy - items.length * 11 + i * 22 + 6 : R * 2 + 26 + i * 18;
       svg.appendChild(s('rect', { x: lx, y: ly - 9, width: 11, height: 11, rx: 2, fill: it.col }));
-      svg.appendChild(s('text', { x: lx + 17, y: ly, 'font-size': 11.5, fill: '#16203a' }, it.k + ' · ' + fPct.format(it.v / tot) + ' · ' + fInt.format(it.v)));
+      svg.appendChild(s('text', { x: lx + 17, y: ly, 'font-size': 11.5, fill: '#16203a' }, it.k + ' · ' + fPct.format(it.v / tot) + ' · ' + (it.lbl != null ? it.lbl : fInt.format(it.v))));
     });
     // Ítem 21 (Aguja del medidor): la aguja apunta al NS sobre el semicírculo
     // superior (0 % a la izquierda, 100 % a la derecha). Se dibuja apuntando a
@@ -1263,7 +1263,7 @@
     var body = $('pGMix').querySelector('.body'); body.textContent = '';
     var tm = { talk: 0, hold: 0, acw: 0, pend: 0, at: 0 }; rows.forEach(function (r) { tm.talk += r.talk; tm.hold += r.hold; tm.acw += r.acw; tm.pend += r.pend; tm.at += r.at; });
     var parts = [['talk', 'Conversación', C.s1], ['hold', 'Espera', C.s4], ['acw', 'Poscierre', C.s7], ['pend', 'Pendiente', C.mute]];
-    donut(body, parts.map(function (p) { return { k: p[1], v: g[p[0]] / Math.max(1, g.at), col: p[2], tip: p[1] + ' · Asesor: ' + hms(g[p[0]] / Math.max(1, g.at)) + ' · Equipo: ' + hms(tm[p[0]] / Math.max(1, tm.at)) }; }), hms(g.tmo), 'TMO del asesor', 'Composición del TMO del asesor');
+    donut(body, parts.map(function (p) { return { k: p[1], v: g[p[0]] / Math.max(1, g.at), lbl: hms(g[p[0]] / Math.max(1, g.at)), col: p[2], tip: p[1] + ' · Asesor: ' + hms(g[p[0]] / Math.max(1, g.at)) + ' · Equipo: ' + hms(tm[p[0]] / Math.max(1, tm.at)) }; }), hms(g.tmo), 'TMO del asesor', 'Composición del TMO del asesor');
   }
 
   // ================= ANÁLISIS =================
@@ -1327,7 +1327,7 @@
       bindTip(r, (st.full || st.k) + ' · ' + (st.base ? 'Nivel de servicio: ' + pc(st.v) : 'Aporte: ' + (st.v >= 0 ? '+' : '') + (st.v * 100).toFixed(2) + ' pts') + (st.k === 'Mezcla' ? ' · Cambio por el peso de cada ' + (porAses ? 'asesor' : 'campaña') + ' en las atendidas' : '') + (porAses && st.full ? ' · Clic: ver ficha del asesor' : ''), col); svg.appendChild(r);
       if (porAses && st.full) r.addEventListener('click', function () { verAsesor(st.full); });
       svg.appendChild(s('text', { x: L + i * bw + bw / 2, y: top0 - 5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#16203a' }, st.base ? pc(st.v) : (st.v >= 0 ? '+' : '−') + Math.abs(st.v * 100).toFixed(1)));
-      svg.appendChild(s('text', { x: L + i * bw + bw / 2, y: T + H + 15, 'text-anchor': 'middle', class: 'ax', 'font-size': 10 }, st.k.length > Math.floor(bw / 6.2) ? st.k.slice(0, Math.max(3, Math.floor(bw / 6.2) - 1)) + '.' : st.k));
+      svg.appendChild(s('text', { x: L + i * bw + bw / 2, y: T + H + 15, 'text-anchor': 'middle', class: 'ax', 'font-size': 10 }, st.k.length > Math.max(6, Math.floor(bw / 6.2)) ? st.k.slice(0, Math.max(5, Math.floor(bw / 6.2) - 1)) + '.' : st.k));
     });
     body.appendChild(svg);
   }

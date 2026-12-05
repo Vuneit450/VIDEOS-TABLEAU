@@ -6,7 +6,7 @@
      la entrega al Piso como datos/actividad-AAAA-MM-DD.json; también los KPI
      del mes en curso calculados con la consulta de llamadas ya cargada.
    - En los tableros «Portada» y «Piso 3D» (la hoja con la extensión vive ahí)
-     muestra la portada empaquetada o abre el Piso directo, sin github.io. */
+     muestra la portada empaquetada o abre el Piso directo, todo dentro del paquete. */
 (function () {
   var CADA = 15 * 60e3, ifr = null, cap = null, ultimo = null, tmr = null, pidiendo = false;
   var MOTIVO = { 'Bano': 'bano', 'Comida': 'comida', 'Capacitacion': 'cap', 'Coaching supervisor': 'cap', 'Coaching calidad': 'cap', 'Clima y Cultura': 'cap', 'Emision': 'trabajo', 'WhatsApp - Correo': 'trabajo', 'Llamada de Seguimiento': 'trabajo' };

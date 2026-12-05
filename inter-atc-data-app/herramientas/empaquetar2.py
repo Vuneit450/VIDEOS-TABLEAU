@@ -7,11 +7,11 @@ C = B + 'piso/'
 add = {}
 def baja(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (piso-3d empaquetador)'})) as r: return r.read()
-for d in ['datos', 'personajes', 'catalogo', 'catalogo2', 'desbloqueables']:
+for d in ['datos', 'personajes', 'catalogo', 'catalogo2', 'desbloqueables', 'herramientas']:
     for r, ds, fs in os.walk(os.path.join(piso, d)):
-        ds[:] = [x for x in ds if x != 'anterior']
+        ds[:] = [x for x in ds if x not in ('anterior', '__pycache__')]
         for f in fs:
-            if f.endswith('.md'): continue
+            if f.endswith('.md') or (d == 'herramientas' and not f.endswith('.js')): continue
             p = os.path.join(r, f); add[C + os.path.relpath(p, piso)] = open(p, 'rb').read()
 add[C + 'src/three.min.js'] = baja('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
 add[C + 'src/qrcode.min.js'] = baja('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js')
@@ -69,6 +69,14 @@ SHIM = r"""<script>(function(){var of=window.fetch;window.fetch=function(u,o){va
 if(/inter-atc\.json/.test(s))return of.apply(this,arguments).then(function(r){if(!r.ok)throw 0;return r}).catch(function(){return of('../piso/datos/inter-atc.json')});
 return of.apply(this,arguments)}})();</script>"""
 ph = ph.replace('<head>', '<head>\n' + SHIM, 1); assert SHIM in ph
+# Recursos de la portada que vivían en el worker (estilos, scripts y personajes de Bino) van dentro del paquete.
+WK = 'https://biblioteca.jesusjonathan171.workers.dev/'
+ph = re.sub(re.escape(WK) + r'js/bino/personajes/([a-z_]+\.webp)', r'../piso/personajes/\1', ph)
+for f in os.listdir(os.path.join(piso, 'personajes')):  # bino.js arma la ruta de sus personajes junto a su script
+    if f.endswith('.webp'): add[B + 'portada/bino/personajes/' + f] = open(os.path.join(piso, 'personajes', f), 'rb').read()
+for rec in ['css/bino.css', 'js/bino/bino-acciones.js', 'js/bino/bino-relleno.js', 'js/bino/bino.js']:
+    if WK + rec in ph:
+        add[B + 'portada/bino/' + rec.split('/')[-1]] = baja(WK + rec).replace((WK + 'js/bino/personajes/').encode(), b'../piso/personajes/'); ph = ph.replace(WK + rec, 'bino/' + rec.split('/')[-1])
 # La extensión corre con CSP (sin scripts en línea): scripts y estilos a archivos, sin onerror= en línea.
 npt = [0]
 def pjs(mm):

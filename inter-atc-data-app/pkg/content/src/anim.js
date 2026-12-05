@@ -2295,7 +2295,7 @@ function semFmt(v, formato) {
   return fmtES01(v);
 }
 function semDist(v, formato) {
-  if (formato === 'mmss') return Math.round(v) + ' s';
+  if (formato === 'mmss') { var t = Math.round(v); return t >= 60 ? Math.floor(t / 60) + ' min ' + (t % 60) + ' s' : t + ' s'; }
   if (formato === 'pct') return fmtES(v, 1) + ' pts';
   return fmtES01(v);
 }

@@ -322,3 +322,18 @@ select{min-width:140px;padding:3px 6px}
 #vDir #pXDir .body{overflow:visible}
 #vDir .gd1{flex:1.15;min-height:260px}
 #vDir .gd2{flex:1;min-height:240px}
+/* Dirección (2026-12-05): el Resumen ya no tiene tope de altura, así que la vista crece con su
+   contenido (antes flex-basis 0 la dejaba en la altura de la pantalla y el pie se encimaba
+   sobre las gráficas). */
+#vDir{flex:1 0 auto}
+/* Encabezado a 1280 (2026-12-05): título en dos renglones en vez de cortarse y filtros con el ancho
+   de su texto («Último mes (dic 2026)», «Todas las carteras» se cortaban). */
+@media (max-width:1400px){
+  h1{font-size:14px;white-space:normal;line-height:1.15;overflow:visible;text-overflow:clip}
+  .ttl{min-width:110px}
+  .tabs button{padding:5px 9px}
+  .guide{padding:4px 9px}
+  .filters{gap:6px}
+  select{min-width:0;width:auto;max-width:170px;padding:3px 4px}
+}
+@media (max-width:1400px){#app .liveB{margin-left:0;white-space:normal;font-size:10px;line-height:1.2}}
