@@ -441,7 +441,7 @@
   function hms(v) { if (v == null || !isFinite(v)) return 's/d'; v = Math.round(v); var m = Math.floor(v / 60), s2 = v % 60; return m ? m + ' min ' + (s2 < 10 ? '0' : '') + s2 + ' s' : s2 + ' s'; }
   function npsT(v) { return v == null ? 's/d' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1); }
   function pts(a, b) { return a == null || b == null ? null : (a - b) * 100; }
-  function dTxt(d, unit, invert) { if (d == null || !isFinite(d)) return null; return [invert ? -d : d, Math.abs(d).toFixed(1) + (unit === '%' ? '%' : ' ' + unit), d >= 0]; }
+  function dTxt(d, unit, invert) { if (d == null || !isFinite(d)) return null; return [invert ? -d : d, Math.abs(d).toFixed(1) + (unit.charAt(0) === '%' ? unit : ' ' + unit), d >= 0]; }
 
   // ===== Asesores =====
   function asesR() { return (state.data.asesores || []).filter(function (r) { return (!state.linea || lineaDe(r.Campana) === state.linea) && (!state.camp || r.Campana === state.camp); }); }
