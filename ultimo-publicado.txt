@@ -1,1 +1,2 @@
-712688e3e3e6438bc88210a018de9ed3fd9c4199
+4068f1511ba55b9ae9ef43507a1b9a2c14758815
+Pasada 2 publicada 2026-12-09 — 288 commits reescritos + 2 cherry-picks; commit superior «Piso Inter: tarjetas Pokémon».
