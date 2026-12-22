@@ -7,6 +7,7 @@
 # Si el nombre ya existe en GitHub, se reemplaza (los links no cambian). Si no existe, se agrega como video nuevo.
 # Los videos también se pueden pasar al correrlo, sin editar el archivo:
 #   powershell -ExecutionPolicy Bypass -File subir-videos.ps1 "MANUAL-X.mp4 <= ARCHIVO.mp4" "MANUAL-Y.mp4"
+# Se queda en la raíz con este nombre: la línea de abajo lo baja de ahí. Hay una copia en la skill videos-manuales; si se cambia aquí, copiarlo allá.
 # Para bajarlo y correrlo en un solo paso (está publicado en el repo VIDEOS-TABLEAU):
 #   irm https://raw.githubusercontent.com/Vuneit450/VIDEOS-TABLEAU/main/subir-videos.ps1 -OutFile "$env:TEMP\subir-videos.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\subir-videos.ps1" "MANUAL-X.mp4 <= ARCHIVO.mp4"
 $Videos = @(
@@ -47,7 +48,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 $Plan = @()
 foreach ($linea in $Videos) {
   if ($linea -match '^\s*(.+?)\s*<=\s*(.+?)\s*$') { $destino = $Matches[1]; $archivo = $Matches[2] } else { $destino = $linea.Trim(); $archivo = $linea.Trim() }
-  if ($destino -match '\s') { Write-Host "El nombre en GitHub no debe llevar espacios: '$destino' (usa guiones)."; return }
+  if ($destino -notmatch '^[A-Za-z0-9_-]+\.mp4$') { Write-Host "Nombre no válido para GitHub: '$destino'. Usa letras sin acento, números y guiones, y termina en .mp4 (ejemplo: MANUAL-CLIENTE.mp4)."; return }
   $ruta = Join-Path $Descargas $archivo
   if (-not (Test-Path $ruta)) { Write-Host "No encontré $ruta"; return }
   $item = Get-Item $ruta; $mb = [math]::Round($item.Length / 1MB, 1)
@@ -77,12 +78,12 @@ foreach ($p in $Plan) {
   Copy-Item $p.Ruta (Join-Path $Carpeta "MANUALES-DE-USO\$($p.Destino)") -Force
   if ($p.Nuevo) {
     $base = [IO.Path]::GetFileNameWithoutExtension($p.Destino)
-    $id = $base.ToLower() -replace '[^a-z0-9]+', '-'
+    $id = ($base.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')   # la galería lo abre con ?v=manual-x y con ?v=x
     $nombre = ($base -replace '^MANUAL-', '' -replace '[-_]+', ' ')
     $nueva = "    { id: '$id', nombre: '$nombre', video: 'MANUALES-DE-USO/$($p.Destino)', portada: '$PortadaGenerica' },"
     $lineas = [Collections.Generic.List[string]](Get-Content $Index -Encoding UTF8)
     $ultima = -1; for ($i = 0; $i -lt $lineas.Count; $i++) { if ($lineas[$i] -match "^\s*\{ id: '") { $ultima = $i } }
-    if ($ultima -ge 0) { $lineas.Insert($ultima + 1, $nueva); Set-Content $Index $lineas -Encoding UTF8; Write-Host "index.html: agregado '$nombre' (con la portada genérica; cámbiala después)" }
+    if ($ultima -ge 0) { $lineas.Insert($ultima + 1, $nueva); [IO.File]::WriteAllText($Index, ($lineas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false)); Write-Host "index.html: agregado '$nombre' (con la portada genérica; cámbiala después)" }
     else { Write-Host "Aviso: no encontré la lista de videos en index.html; agrega '$($p.Destino)' a mano." }
   }
 }
