@@ -1,0 +1,24 @@
+14.8 24.2 Dirección: el cumplimiento del mes contra la meta. Esa brecha manda la prioridad del día.
+24.2 33.6 Flujo de promesas: cuántas vencieron sin pago y cuántas se cumplieron. El rescate va antes que generar promesas nuevas.
+33.6 44.2 Cumplimiento por mes contra la meta. En el desplegable KPI cambia a vencida o cobrado para ver si el mes cae por promesas rotas o por monto.
+44.2 54.6 Acumulado del año: lo prometido contra lo cobrado. Si la brecha se abre, la operación no está convirtiendo promesas en pagos.
+54.6 63.6 Cartera por tramo de atraso: qué tramo concentra más cuentas. Ahí van las llamadas de hoy, antes de que envejezca.
+63.6 73.0 Operación ordena el día: primero rescatar las promesas rotas, después asegurar las que vencen con recordatorio veinticuatro horas antes.
+73.0 82.6 Matriz de priorización: monto vencido contra cumplimiento. Atender ya a quien debe mucho y cumple poco; acompañar al resto del tercil bajo.
+82.6 92.8 Tabla de asesores: promesas, prometido, pagado y vencido sin pago. Ordena por vencido para asignar el rescate a quien concentra el monto.
+92.8 103.2 Resultados de llamadas: cuántas contactan y cuántas son teléfono inexistente. Depura la base antes de exigir más gestiones.
+103.2 113.0 ¿En cuántos días pagan? La gráfica muestra el plazo real de pago. Programa el seguimiento en ese plazo; después, la promesa se enfría.
+113.0 121.6 Gestores: toca un nombre de la lista y se abre su ficha con cumplimiento, cobrado, vencido sin pago y plan de acción.
+121.6 131.2 Comparación con el equipo: el asesor contra la mediana en cumplimiento, monto y promesas. Si está bajo la mediana, ahí va el acompañamiento.
+131.2 140.4 Evolución mensual del asesor: si lo cobrado cae dos meses seguidos, revisa su cartera y acompáñalo antes del tercer mes.
+140.4 148.2 Percentiles contra el equipo: su lugar en cada métrica. Ataca primero la métrica más baja, no todas a la vez.
+148.2 157.6 Monto prometido por estado: cuánto se cobró, cuánto sigue vigente y cuánto venció sin pago. Ese vencido es su lista de rescate.
+157.6 168.2 Análisis: por qué cambió lo cobrado, en pesos. Separa si cambió por la tasa de recuperación o por volumen.
+168.2 178.4 Cobro real por mes. En el desplegable KPI cambia a prometido o porcentaje recuperado para separar falta de promesas de falta de pago.
+178.4 187.4 Concentración del monto vencido: si pocos asesores concentran el vencido, redistribuye cartera y rescata esas cuentas primero.
+187.4 196.0 Cohortes: mes de promesa contra resultado. La fila con más rotas dice qué mes revisar y qué práctica corregir.
+196.0 203.6 Cobro por grupo: qué grupo aporta más. Copia sus prácticas al resto y protege su cartera.
+203.6 211.6 Cumplimiento mes a mes contra la meta: la distancia marca cuánto rescate falta para cerrar la brecha.
+211.6 222.6 En el teléfono, Operación deja las tres prioridades arriba: rescatar rotas, asegurar vigentes y acompañar al tercil bajo. Eso se atiende hoy.
+222.6 230.4 Prioriza, compara y actúa. Del atraso al pago, todo está en tu tablero Total Play. ¡Hasta la próxima!
+230.4 235.2 Datos que mueven decisiones. ¡Hasta la próxima!

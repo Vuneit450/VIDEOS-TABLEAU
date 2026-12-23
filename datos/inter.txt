@@ -1,0 +1,49 @@
+0.6 5.4 Primer día como supervisor en Inter. A las nueve, tu jefa te pregunta: ¿cómo vamos hoy?
+5.4 9.8 Muchas llamadas, muchos asesores… y un minuto para responder.
+10.0 11.8 ¡Tranquilo! Para eso está este tablero.
+12.0 16.8 Ahí ves si contestamos a tiempo, a qué hora nos falta gente y cómo quedó el cliente.
+17.0 19.5 Soy Lina, tu guía. ¡Vamos a recorrerlo juntos!
+22.0 29.0 Empezamos en Supervisión ejecutiva, la vista principal de ATC. Aquí sigues el camino de la llamada: entra, espera y se atiende.
+29.8 35.0 Arriba eliges la campaña, el periodo y el KPI. Todo el tablero se recalcula con lo que elijas.
+35.6 41.4 Con esta barra saltas a las otras vistas: nivel de servicio, encuestas, los cortes, asesores y BRADES.
+42.0 51.4 Las tarjetas responden lo esencial: cuántas llamadas entraron, cuántas se contestaron, si contestamos a tiempo, cuántos colgaron, cuánto esperaron y cuánto duró cada llamada.
+51.8 57.8 El protagonista es el nivel de servicio: el porcentaje de llamadas atendidas en veinte segundos o menos.
+58.4 62.8 ¡Este es el número que más me importa! Si baja, alguien se quedó esperando.
+63.2 71.0 Debajo van los indicadores de apoyo. Cada uno se compara contra el periodo anterior y contra hace siete días: flecha verde mejora, roja alerta.
+71.8 78.4 Haz clic en Campaña y elige una, por ejemplo Crediauto: las tarjetas y las gráficas se recalculan solo para esa campaña.
+80.0 87.0 El mapa de calor cruza día y hora. Entre más oscura la celda, más alto el KPI elegido. Un clic en una celda filtra el resto.
+87.6 93.0 Cambia el KPI, por ejemplo a nivel de servicio, y el mapa se vuelve a pintar con ese indicador.
+94.2 98.4 A la izquierda ves qué tan satisfechos quedan los clientes de cada campaña.
+99.0 104.6 La dona dice qué campaña pesa más en el total de llamadas. Un clic en un pedazo filtra el tablero.
+105.0 110.6 Y aquí, a qué hora y qué día se concentra la carga, para planear cuánta gente poner en cada franja.
+113.0 117.0 En Nivel de servicio tienes el detalle, con las mismas tarjetas arriba.
+117.8 123.8 La tabla mensual da, día por día, recibidas, atendidas, abandono, tiempo de atención, espera y nivel de servicio.
+124.6 130.0 Suma por intervalo junta cada media hora del periodo; con Día de la semana eliges qué día revisar.
+130.8 136.2 E Intervalo NS muestra el día elegido, franja por franja, para ver a qué hora se cayó el servicio.
+139.0 142.2 En Encuestas mides cómo quedó el cliente después de la llamada.
+143.2 149.6 Las tarjetas dan encuestas enviadas y completas, NPS, promotores, detractores y qué tanto resolvimos el motivo.
+150.2 154.8 El consolidado por campaña compara NPS y satisfacción entre campañas.
+155.6 161.0 Tipificaciones muestra por qué llaman, de mayor a menor, y dónde caen los promotores y los detractores.
+161.6 165.6 Y NPS por día te dice cómo cambia la satisfacción día con día.
+168.2 171.0 Corte ATC es el corte por hora del día elegido.
+171.8 176.0 Las barras dan las llamadas de cada media hora, y la línea, el KPI elegido.
+176.8 180.4 Debajo, el consolidado del mes y el del día, con las cifras clave.
+181.4 186.2 Y el intervalo, franja por franja, con nivel de servicio, abandono, intentos y efectivas.
+188.8 193.4 En Asesores ATC revisas a cada asesor. En este video los nombres van difuminados.
+194.2 198.4 Encuesta por agente da sus encuestas, promotores, detractores y NPS.
+199.2 204.4 Abajo consultas cada detractor para darle seguimiento, y ves qué asesores acumulan más.
+207.0 210.0 Corte general pone a ATC y a BRADES lado a lado.
+210.6 215.4 Arriba, las tarjetas de cada operación contra el día anterior y contra hace siete días.
+215.8 220.6 Las franjas comparan la carga por media hora: en azul ATC y en rojo BRADES.
+221.4 226.2 Y las tablas dan el corte por campaña; en BRADES, además, cancelaciones y retención.
+228.8 235.2 Si tienes duda con un indicador, el glosario lo explica: llamadas, servicio, retención, encuestas, plantilla y comparativos.
+236.2 240.6 Por ejemplo, aquí ves cómo se calcula el nivel de servicio y qué marca cada semáforo.
+243.4 246.6 BRADES funciona igual que ATC, con el rojo de Bradescard.
+247.4 252.6 Lo propio de BRADES es la retención: de los clientes que querían cancelar, cuántos se quedaron.
+253.0 256.0 ¡Aquí salvamos clientes! Cada punto cuenta.
+256.4 260.4 Elige Bradescard Seguros en Campaña y todo cambia a esa operación.
+261.8 266.4 Esta gráfica dice si había suficientes asesores conectados en cada franja.
+268.8 273.4 BRADES Excel es su corte por hora, con las tarjetas de retención y cancelaciones.
+273.8 279.6 Las tablas suman cancelaciones, retenciones y el porcentaje de retención, por mes, por día y por franja.
+282.4 291.6 Asesores BRADES funciona como el de ATC, y además filtras por tipo de encuesta. Las vistas de nivel de servicio y encuestas de BRADES también funcionan igual que las de ATC.
+294.2 299.0 Filtra, compara y haz clic. Así cuidas que cada llamada se conteste a tiempo.

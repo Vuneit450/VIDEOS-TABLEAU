@@ -1,0 +1,84 @@
+1.0 2.0 Lunes, ocho de la mañana.
+2.2 3.4 Don Billete debe responder:
+3.4 4.8 ¿cómo va la cobranza?
+4.8 6.6 Pero cada reporte dice algo distinto:
+6.8 8.4 tres archivos, tres cifras.
+8.6 12.4 Suenan los teléfonos, y la junta con dirección empieza en diez minutos.
+12.4 13.4 ¿Qué campaña funciona?
+13.6 15.0 ¿Dónde se pierde el dinero?
+15.0 16.4 ¿Quién necesita ayuda?
+16.8 18.2 Y de repente...
+19.8 24.2 Detrás de cada número hay llamadas, promesas y pagos de tres campañas distintas.
+24.4 28.8 Todo viaja a una sola fuente, donde se une, se limpia y se vuelve una sola verdad.
+28.8 32.6 Y de ahí nace el tablero:
+33.2 34.8 Ahora Don Billete ya no adivina:
+35.0 39.2 ve dónde se pierden las promesas, qué campaña necesita gente y qué día llamar.
+39.4 42.4 Menos tiempo armando reportes, más tiempo cobrando.
+43.2 45.2 Te mostramos cómo usarlo.
+59.6 61.0 Empieza siempre por el Resumen ejecutivo:
+61.8 66.0 en una sola página sabes si la cobranza va bien o necesita atención.
+67.4 68.6 Elige el periodo arriba.
+68.8 73.2 Cámbialo a siete días y verás si el resultado es una tendencia o fue un mal momento.
+73.4 75.0 Todo el tablero se recalcula.
+76.6 78.4 Las tarjetas son el pulso del negocio:
+78.6 82.6 cuánto se recuperó, cuántos pagos entraron y cuántas promesas hay por cobrar.
+82.8 84.8 La flecha compara con el periodo anterior:
+85.0 87.2 verde, vas mejor; rojo, hay que actuar.
+88.8 92.4 Si el contacto con el titular es bajo, el problema es de localización.
+92.6 95.0 Si contactas pero no prometen, es de negociación.
+95.2 99.0 Y lo recuperado por cuenta mide qué tan rentable es cada cuenta.
+100.4 103.6 Cada campaña, resumida en una línea y ordenada por eficiencia.
+103.8 109.4 La primera es la que mejor convierte su esfuerzo; la última es candidata a revisar su estrategia.
+110.8 112.2 El índice no premia el tamaño:
+112.4 114.4 compara a cada campaña con la mejor.
+114.4 117.2 Si cobra poco pero con índice alto, tiene potencial:
+118.0 120.4 Si el índice es bajo, revisa su operación.
+121.8 123.8 La dona muestra quién aporta el dinero.
+124.0 127.8 Si una sola campaña concentra casi todo, tu recuperación depende de ella.
+128.0 132.2 Haz clic en una campaña y todo el tablero se filtra para analizarla sola.
+133.8 134.8 Cada punto es un asesor.
+135.0 137.8 Si están muy dispersos, el equipo trabaja desparejo:
+138.0 140.8 hay gente sobrecargada y otra con capacidad libre.
+141.0 143.2 Es la señal para redistribuir cartera.
+145.2 149.2 El Corte general baja al detalle para entender por qué cambian los números.
+150.8 153.4 La línea muestra el avance acumulado de cada campaña.
+153.6 157.2 Cambia el indicador con el selector y compara montos, promesas o pagos.
+157.4 160.8 Una línea que se aplana es una campaña que dejó de producir.
+162.2 163.6 El embudo es tu mapa de fugas:
+163.8 167.2 de gestión a contacto, de contacto a promesa, y de promesa a pago.
+167.4 169.2 La barra más corta es donde pierdes más.
+169.4 171.4 Ahí concentra el esfuerzo de mejora.
+173.0 175.8 El mapa de calor dice qué día rinde más cada campaña.
+176.0 177.2 Entre más oscuro, mejor.
+177.4 181.0 Programa tus campañas y a tu personal en los días más oscuros.
+182.4 185.2 La recuperación semanal muestra el ritmo del mes.
+185.4 189.0 Si una semana cae, revisa si faltó gestión o faltaron pagos.
+190.4 193.0 Cartera trabajada al día y cumplimiento de promesas.
+193.2 198.6 Si prometen mucho y pagan poco, el problema es la calidad de la promesa, no la cantidad de gestión.
+200.4 201.4 El Comparativo responde una pregunta:
+203.2 205.4 qué campaña destaca, y cuál se está quedando atrás.
+207.0 209.8 Compara la eficiencia y la posición contra el promedio:
+209.8 212.6 a la derecha de la línea, mejor; a la izquierda, peor.
+212.8 216.2 Una campaña siempre a la izquierda necesita un plan de mejora.
+217.6 220.2 Revisa si la ventaja se sostiene semana a semana.
+220.4 224.8 Una campaña que gana una semana y pierde la siguiente no es consistente.
+226.2 230.6 La tabla pone todo junto, y la medalla marca a la mejor campaña en cada indicador.
+230.8 234.6 Úsala para decidir qué prácticas copiar de una campaña a otra.
+236.0 240.2 Quién está mejorando, cuánto vale cada contacto y cuánto esfuerzo cuesta cada pago.
+240.4 244.0 Con estos tres sabes si lo que inviertes en gestión se está pagando.
+245.8 250.8 En Asesores y mora ves cómo rinde el equipo, y en qué tramo de atraso se concentra el problema.
+252.4 257.0 Cuántos asesores trabajan, cuántas promesas logra cada uno y cuánto monto recupera.
+257.0 261.2 Compara entre campañas para detectar dónde sobra y dónde falta gente.
+262.8 264.4 De qué tramo de mora sale el dinero.
+264.6 266.6 Entre más oscuro, más días de atraso.
+266.6 272.2 Si el dinero sale de cuentas muy atrasadas, cuesta más esfuerzo y conviene revisar la estrategia.
+273.6 275.2 Contacto y promesa por tramo:
+275.4 277.8 a mayor atraso, normalmente baja la respuesta.
+278.0 282.6 Si en una campaña no baja, esa estrategia funciona y vale la pena replicarla.
+284.4 286.8 La Guía y glosario resuelve las dudas de lectura:
+287.0 291.6 para qué sirve cada vista, cómo usar el tablero, y qué significa cada indicador.
+293.0 295.2 Cada dato está explicado, con su cálculo.
+295.4 299.4 Si dos personas leen un número distinto, aquí se aclara la definición.
+300.8 301.6 Y revisa las notas:
+301.8 304.2 cada campaña tiene su propia fecha de corte.
+304.4 307.8 Si algo no cuadra, avisa al equipo de Business Intelligence.

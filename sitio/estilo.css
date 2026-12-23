@@ -26,3 +26,38 @@ h2.seccion{font-size:1.05rem;font-weight:600;color:#fff;background:var(--accent)
 #error-video{color:#fff;margin:10px 0 0}
 video{width:100%;max-height:80vh;border-radius:8px;background:#000;display:block}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* Buscador */
+#buscador{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:16px}
+#buscador label{font-weight:600}
+#buscar{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);font:inherit;color:inherit;background:var(--bg)}
+#cuenta-resultados{margin-top:6px}#cuenta-resultados:empty{margin:0}
+#resultados{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);max-height:60vh;overflow:auto}
+#resultados li+li,.lista li+li{border-top:1px solid var(--line)}
+.saltar{display:flex;gap:10px;flex:1;width:100%;padding:11px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.saltar:hover{background:var(--card)}
+.minuto{flex:none;min-width:3.2em;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+/* Debajo del video: capítulos, preguntas y examen */
+#caja{max-height:94vh;overflow-y:auto}
+#cerrar{top:0}
+#seguir{margin-top:10px;padding:12px 18px;border:2px solid #fff;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#extras{margin-top:10px;background:var(--bg);color:var(--ink);border-radius:8px;overflow:hidden}
+#pantalla:has(~#extras:not([hidden])) video{max-height:56vh}
+#pestanas{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--card)}
+#pestanas button{padding:12px 16px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#pestanas button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+#panel{max-height:30vh;overflow:auto}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;align-items:center;gap:6px;padding-right:8px}
+.copiar{flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--accent);font:inherit;font-size:.85rem;cursor:pointer}
+/* Examen */
+.examen{padding:12px}
+.examen>p{margin:0 0 10px;color:var(--muted)}
+.examen fieldset{border:1px solid var(--line);margin:0 0 10px;padding:8px 10px}
+.examen legend{font-weight:600;padding:0 4px}
+.examen fieldset label{display:flex;gap:8px;align-items:baseline;padding:7px 0;cursor:pointer}
+.examen .nombre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.examen input[type=text]{padding:8px;font:inherit;border:1px solid var(--line);min-width:0;flex:1}
+.calificar{padding:11px 20px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.explica{margin:6px 0 0;color:#17643a}.explica.mal{color:#a3260f}
+.constancia pre{white-space:pre-wrap;background:var(--card);padding:10px;font-size:.85rem}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}a.copiar{text-decoration:none}

@@ -1,0 +1,35 @@
+0.5 3.4 Lunes, ocho de la mañana. Llega la cartera del mes.
+6.2 10.8 El tablero ya las ordenó por días de atraso y te muestra dónde se pierde el pago.
+14.4 20.4 Esta es la guía del tablero GMF: qué muestra cada gráfico y cómo usarlo para pasar del atraso al pago.
+24.6 28.0 Empezamos en Dirección, que responde cómo va la campaña en el mes.
+29.0 35.0 Arriba eliges el bucket y el rango de fechas. Estos filtros afectan todo el tablero, y Hasta nunca pasa de hoy.
+35.6 42.4 Con estos botones cambias de vista, y Guía de uso abre la explicación. Si pasas el mouse sobre cualquier dato, te dice qué mide.
+43.0 50.6 Las tarjetas muestran dinero recuperado, pagos, promesas, cartera gestionada y contacto con titular. Flecha verde mejora; roja, alerta.
+51.4 56.4 El mapa de calor cruza bucket y día: más oscuro, valor más alto. Ahora muestra promesas.
+57.0 62.6 Haz clic en una celda del bucket B y todo el tablero se filtra por ese bucket. Otro clic quita el filtro.
+64.0 68.8 También puedes elegir el bucket aquí arriba. Para volver a ver todo, eliges General.
+70.4 74.8 Con el selector KPI cambias lo que mide el mapa; por ejemplo, cuentas contactadas.
+77.6 85.4 Dónde se pierde es el camino de la cuenta: de las asignadas, cuántas se quedan sin gestión, sin contacto, sin promesa o sin pago.
+86.4 91.0 Qué canal rinde compara contactos y promesas por canal, con un punto por bucket.
+91.8 97.0 Qué bucket rinde mejor resume asignadas, porcentaje de gestión, de promesa y dinero recuperado.
+97.8 104.6 Abajo, la recuperación día a día sigue el KPI elegido, apilada por bucket. Un día bajo es para revisar promesas vencidas.
+107.0 113.4 En Operación ves qué hay que corregir hoy. Los filtros funcionan igual que en Dirección.
+114.0 120.0 Qué quedó sin tocar te dice, por bucket, cuántas cuentas no tienen gestión y su porcentaje de contacto y promesa.
+120.6 125.2 Calidad de datos cuenta las llamadas sin teléfono: si sube, revisa la asignación.
+125.8 131.6 Cómo cerró el periodo resume al equipo: gestiones, intentos, contactos, promesas y cuentas sin gestión.
+132.2 136.6 El mapa de horas cruza hora contra día y te dice a qué hora conviene marcar.
+137.0 142.0 Quién produce tiene una fila por asesor. Un clic en un asesor filtra toda la vista.
+142.6 148.4 Qué pasa en las llamadas ordena los resultados. Mucho no contesta apunta a problema de base o de horario.
+148.8 154.0 A qué horas se trabaja más muestra las gestiones por hora; compáralo con el mapa de horas.
+154.4 159.4 El pastel te dice qué bucket tiene más cuentas sin tocar: prioriza la porción más grande.
+160.0 164.4 Y visitas por resultado muestra qué pasó en cada visita a domicilio, por bucket.
+167.2 172.2 Daily es el reporte diario de operación: cada fila es un indicador y cada columna, un día.
+173.0 178.8 Va por bloques: general, llamadas salientes, entrantes, WhatsApp, predictivo, preview, reposesiones y calidad.
+179.4 184.8 Al final, Daily bot resume por día los intentos, contactos y promesas del marcador automático.
+187.6 192.8 Gestiones es el archivo diario: una fila por gestión, con el canal, con quién se habló y el resultado.
+193.6 198.0 Aquí eliges el día. En este video los datos personales aparecen difuminados.
+200.8 203.2 Si tienes una duda, Glosario lo explica.
+204.0 207.0 Primero, la pregunta que responde cada vista.
+207.6 214.4 Luego, cómo usar el tablero y los buckets: A de 6 a 30 días, B de 31 a 60 y C de 61 a 90.
+215.0 218.4 Y el glosario: qué significa cada dato y cómo se calcula.
+222.6 227.4 Filtra por bucket, compara y haz clic. Del atraso al pago, todo está en tu tablero.

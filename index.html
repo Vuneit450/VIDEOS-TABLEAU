@@ -10,6 +10,12 @@
 <body>
 <main>
   <header><h1>BINATSA · Videos</h1><p class="sub">Toca un video para verlo.</p></header>
+  <form id="buscador" role="search" autocomplete="off">
+    <label for="buscar">Buscar en los videos</label>
+    <input id="buscar" type="search" placeholder="Ej.: nivel de servicio, bucket, filtro">
+  </form>
+  <p id="cuenta-resultados" class="sub" role="status"></p>
+  <ul id="resultados" hidden></ul>
   <h2 class="seccion">Manuales de uso de los tableros</h2>
   <ul class="grid" id="lista-manuales"></ul>
   <h2 class="seccion">BINATSA</h2>
@@ -25,6 +31,11 @@
       <button id="sonido" type="button" hidden>Activar sonido</button>
     </div>
     <p id="error-video" role="alert" hidden>No se pudo cargar el video. Revisa tu conexión e inténtalo de nuevo.</p>
+    <button id="seguir" type="button" hidden>Terminó el tramo · Seguir viendo</button>
+    <div id="extras" hidden>
+      <div id="pestanas" role="group" aria-label="Más sobre este video"></div>
+      <div id="panel"></div>
+    </div>
   </div>
 </dialog>
 
@@ -43,6 +54,8 @@
     { id: 'binatsa-conoce-al-equipo', nombre: 'Conoce al equipo', video: 'MANUALES-DE-USO/BINATSA-CONOCE-AL-EQUIPO.mp4', portada: 'portadas/BINATSA-CONOCE-AL-EQUIPO.png' },
   ];
 </script>
+<script src="sitio/datos.js"></script>
+<script src="sitio/fuente.js"></script>
 <script src="sitio/galeria.js"></script>
 </body>
 </html>

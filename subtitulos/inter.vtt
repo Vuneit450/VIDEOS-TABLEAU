@@ -1,0 +1,149 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.400
+Primer día como supervisor en Inter. A las nueve, tu jefa te pregunta: ¿cómo vamos hoy?
+
+00:00:05.400 --> 00:00:09.800
+Muchas llamadas, muchos asesores… y un minuto para responder.
+
+00:00:10.000 --> 00:00:11.800
+¡Tranquilo! Para eso está este tablero.
+
+00:00:12.000 --> 00:00:16.800
+Ahí ves si contestamos a tiempo, a qué hora nos falta gente y cómo quedó el cliente.
+
+00:00:17.000 --> 00:00:19.500
+Soy Lina, tu guía. ¡Vamos a recorrerlo juntos!
+
+00:00:22.000 --> 00:00:29.000
+Empezamos en Supervisión ejecutiva, la vista principal de ATC. Aquí sigues el camino de la llamada: entra, espera y se atiende.
+
+00:00:29.800 --> 00:00:35.000
+Arriba eliges la campaña, el periodo y el KPI. Todo el tablero se recalcula con lo que elijas.
+
+00:00:35.600 --> 00:00:41.400
+Con esta barra saltas a las otras vistas: nivel de servicio, encuestas, los cortes, asesores y BRADES.
+
+00:00:42.000 --> 00:00:51.400
+Las tarjetas responden lo esencial: cuántas llamadas entraron, cuántas se contestaron, si contestamos a tiempo, cuántos colgaron, cuánto esperaron y cuánto duró cada llamada.
+
+00:00:51.800 --> 00:00:57.800
+El protagonista es el nivel de servicio: el porcentaje de llamadas atendidas en veinte segundos o menos.
+
+00:00:58.400 --> 00:01:02.800
+¡Este es el número que más me importa! Si baja, alguien se quedó esperando.
+
+00:01:03.200 --> 00:01:11.000
+Debajo van los indicadores de apoyo. Cada uno se compara contra el periodo anterior y contra hace siete días: flecha verde mejora, roja alerta.
+
+00:01:11.800 --> 00:01:18.400
+Haz clic en Campaña y elige una, por ejemplo Crediauto: las tarjetas y las gráficas se recalculan solo para esa campaña.
+
+00:01:20.000 --> 00:01:27.000
+El mapa de calor cruza día y hora. Entre más oscura la celda, más alto el KPI elegido. Un clic en una celda filtra el resto.
+
+00:01:27.600 --> 00:01:33.000
+Cambia el KPI, por ejemplo a nivel de servicio, y el mapa se vuelve a pintar con ese indicador.
+
+00:01:34.200 --> 00:01:38.400
+A la izquierda ves qué tan satisfechos quedan los clientes de cada campaña.
+
+00:01:39.000 --> 00:01:44.600
+La dona dice qué campaña pesa más en el total de llamadas. Un clic en un pedazo filtra el tablero.
+
+00:01:45.000 --> 00:01:50.600
+Y aquí, a qué hora y qué día se concentra la carga, para planear cuánta gente poner en cada franja.
+
+00:01:53.000 --> 00:01:57.000
+En Nivel de servicio tienes el detalle, con las mismas tarjetas arriba.
+
+00:01:57.800 --> 00:02:03.800
+La tabla mensual da, día por día, recibidas, atendidas, abandono, tiempo de atención, espera y nivel de servicio.
+
+00:02:04.600 --> 00:02:10.000
+Suma por intervalo junta cada media hora del periodo; con Día de la semana eliges qué día revisar.
+
+00:02:10.800 --> 00:02:16.200
+E Intervalo NS muestra el día elegido, franja por franja, para ver a qué hora se cayó el servicio.
+
+00:02:19.000 --> 00:02:22.200
+En Encuestas mides cómo quedó el cliente después de la llamada.
+
+00:02:23.200 --> 00:02:29.600
+Las tarjetas dan encuestas enviadas y completas, NPS, promotores, detractores y qué tanto resolvimos el motivo.
+
+00:02:30.200 --> 00:02:34.800
+El consolidado por campaña compara NPS y satisfacción entre campañas.
+
+00:02:35.600 --> 00:02:41.000
+Tipificaciones muestra por qué llaman, de mayor a menor, y dónde caen los promotores y los detractores.
+
+00:02:41.600 --> 00:02:45.600
+Y NPS por día te dice cómo cambia la satisfacción día con día.
+
+00:02:48.200 --> 00:02:51.000
+Corte ATC es el corte por hora del día elegido.
+
+00:02:51.800 --> 00:02:56.000
+Las barras dan las llamadas de cada media hora, y la línea, el KPI elegido.
+
+00:02:56.800 --> 00:03:00.400
+Debajo, el consolidado del mes y el del día, con las cifras clave.
+
+00:03:01.400 --> 00:03:06.200
+Y el intervalo, franja por franja, con nivel de servicio, abandono, intentos y efectivas.
+
+00:03:08.800 --> 00:03:13.400
+En Asesores ATC revisas a cada asesor. En este video los nombres van difuminados.
+
+00:03:14.200 --> 00:03:18.400
+Encuesta por agente da sus encuestas, promotores, detractores y NPS.
+
+00:03:19.200 --> 00:03:24.400
+Abajo consultas cada detractor para darle seguimiento, y ves qué asesores acumulan más.
+
+00:03:27.000 --> 00:03:30.000
+Corte general pone a ATC y a BRADES lado a lado.
+
+00:03:30.600 --> 00:03:35.400
+Arriba, las tarjetas de cada operación contra el día anterior y contra hace siete días.
+
+00:03:35.800 --> 00:03:40.600
+Las franjas comparan la carga por media hora: en azul ATC y en rojo BRADES.
+
+00:03:41.400 --> 00:03:46.200
+Y las tablas dan el corte por campaña; en BRADES, además, cancelaciones y retención.
+
+00:03:48.800 --> 00:03:55.200
+Si tienes duda con un indicador, el glosario lo explica: llamadas, servicio, retención, encuestas, plantilla y comparativos.
+
+00:03:56.200 --> 00:04:00.600
+Por ejemplo, aquí ves cómo se calcula el nivel de servicio y qué marca cada semáforo.
+
+00:04:03.400 --> 00:04:06.600
+BRADES funciona igual que ATC, con el rojo de Bradescard.
+
+00:04:07.400 --> 00:04:12.600
+Lo propio de BRADES es la retención: de los clientes que querían cancelar, cuántos se quedaron.
+
+00:04:13.000 --> 00:04:16.000
+¡Aquí salvamos clientes! Cada punto cuenta.
+
+00:04:16.400 --> 00:04:20.400
+Elige Bradescard Seguros en Campaña y todo cambia a esa operación.
+
+00:04:21.800 --> 00:04:26.400
+Esta gráfica dice si había suficientes asesores conectados en cada franja.
+
+00:04:28.800 --> 00:04:33.400
+BRADES Excel es su corte por hora, con las tarjetas de retención y cancelaciones.
+
+00:04:33.800 --> 00:04:39.600
+Las tablas suman cancelaciones, retenciones y el porcentaje de retención, por mes, por día y por franja.
+
+00:04:42.400 --> 00:04:51.600
+Asesores BRADES funciona como el de ATC, y además filtras por tipo de encuesta. Las vistas de nivel de servicio y encuestas de BRADES también funcionan igual que las de ATC.
+
+00:04:54.200 --> 00:04:59.000
+Filtra, compara y haz clic. Así cuidas que cada llamada se conteste a tiempo.
+
