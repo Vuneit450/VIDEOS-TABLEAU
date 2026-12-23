@@ -20,7 +20,10 @@
   <div id="caja">
     <h2 id="titulo-video"></h2>
     <button id="cerrar" type="button" aria-label="Cerrar">&times;</button>
-    <video id="reproductor" controls playsinline preload="none"></video>
+    <div id="pantalla">
+      <video id="reproductor" controls playsinline preload="none"></video>
+      <button id="sonido" type="button" hidden>Activar sonido</button>
+    </div>
     <p id="error-video" role="alert" hidden>No se pudo cargar el video. Revisa tu conexión e inténtalo de nuevo.</p>
   </div>
 </dialog>

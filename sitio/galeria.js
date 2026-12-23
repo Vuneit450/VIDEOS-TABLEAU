@@ -1,7 +1,7 @@
 // Galería de videos: pinta las tarjetas de la lista MANUALES (index.html) y abre el reproductor.
 (() => {
   const $ = (id) => document.getElementById(id);
-  const modal = $('modal'), reproductor = $('reproductor'), avisoError = $('error-video');
+  const modal = $('modal'), reproductor = $('reproductor'), avisoError = $('error-video'), botonSonido = $('sonido');
 
   const esDeMarca = (m) => /\/BINATSA[^/]*$/i.test(m.video);
   // Los scripts que publican nombran los videos de marca "BINATSA TEMA": ahí no se repite BINATSA.
@@ -38,15 +38,16 @@
 
   function abrir(m) {
     $('titulo-video').textContent = titulo(m);
-    avisoError.hidden = true;
+    avisoError.hidden = botonSonido.hidden = true;
     reproductor.muted = false;
     reproductor.src = encodeURI(m.video);
     modal.showModal();
-    // Solo si el navegador bloquea el audio al reproducir solo, arranca en silencio.
+    // Solo si el navegador bloquea el audio al reproducir solo, arranca en silencio y ofrece activarlo.
     // Cerrar antes de que cargue también rechaza play(), pero con AbortError: ahí no se silencia nada.
     reproductor.play().catch((e) => {
       if (e.name !== 'NotAllowedError' || !modal.open) return;
       reproductor.muted = true;
+      botonSonido.hidden = false;
       reproductor.play().catch(() => {});
     });
   }
@@ -58,6 +59,9 @@
     reproductor.load();
   });
   reproductor.addEventListener('error', () => { if (reproductor.hasAttribute('src')) avisoError.hidden = false; });
+  botonSonido.onclick = () => { reproductor.muted = false; reproductor.focus(); };
+  // También se quita si el sonido se activa con los controles del video.
+  reproductor.addEventListener('volumechange', () => { if (!reproductor.muted) botonSonido.hidden = true; });
   $('cerrar').onclick = () => modal.close();
   modal.onclick = (e) => { if (e.target === modal) modal.close(); };
 

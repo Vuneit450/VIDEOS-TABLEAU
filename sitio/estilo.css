@@ -21,6 +21,8 @@ h2.seccion{font-size:1.05rem;font-weight:600;color:#fff;background:var(--accent)
 #caja{position:relative}
 #caja h2{color:#fff;font-size:1rem;font-weight:600;margin:0 40px 10px 0}
 #cerrar{position:absolute;top:-6px;right:0;background:none;border:0;color:#fff;font-size:2rem;line-height:1;cursor:pointer}
+#pantalla{position:relative}
+#sonido{position:absolute;top:12px;left:12px;padding:12px 18px;border:2px solid #fff;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #error-video{color:#fff;margin:10px 0 0}
 video{width:100%;max-height:80vh;border-radius:8px;background:#000;display:block}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}

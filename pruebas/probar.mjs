@@ -88,6 +88,18 @@ await Promise.all(lista.map(async (m) => {
 }));
 revisar(`los ${lista.length * 4} enlaces directos abren su video`, !rotos.length, rotos.join(', '));
 revisar('cada título dice qué video es, sin repetir BINATSA', new Set(titulos).size === lista.length && titulos.every((t) => /^(Manual |BINATSA)/.test(t) && !/BINATSA.*BINATSA/i.test(t)), titulos.join(', '));
+// Enlace directo: el navegador bloquea el sonido y la página ofrece activarlo (el MP4 se deja en espera)
+const directa = await navegador.newPage();
+await directa.route('**/*.mp4', () => {});
+await directa.goto(base + '?v=' + ids[0]);
+const sonido = directa.locator('#sonido'), mudo = () => directa.evaluate(() => document.getElementById('reproductor').muted);
+revisar('un enlace directo sin sonido ofrece activarlo', await sonido.waitFor({ timeout: 5000 }).then(mudo, () => false));
+await sonido.click({ timeout: 5000 }).catch(() => {});
+revisar('«Activar sonido» lo activa y se quita', !(await mudo()) && await sonido.waitFor({ state: 'hidden', timeout: 5000 }).then(() => true, () => false));
+await directa.keyboard.press('Escape');
+await directa.locator('.card').nth(1).click();
+revisar('desde una tarjeta abre con sonido y sin ese botón', !(await mudo()) && !(await sonido.isVisible()));
+await directa.close();
 await pagina.goto(base + '?v=no-existe');
 revisar('un enlace desconocido muestra la galería', !(await abierto()) && (await tarjetas.count()) === lista.length);
 
