@@ -4,6 +4,8 @@
   const modal = $('modal'), reproductor = $('reproductor'), avisoError = $('error-video');
 
   const esDeMarca = (m) => /\/BINATSA[^/]*$/i.test(m.video);
+  // Los scripts que publican nombran los videos de marca "BINATSA TEMA": ahí no se repite BINATSA.
+  const titulo = (m) => !esDeMarca(m) ? 'Manual ' + m.nombre : /^BINATSA\b/i.test(m.nombre) ? m.nombre : 'BINATSA · ' + m.nombre;
   // Los videos nuevos entran con id "manual-<cliente>": así abren con ?v=<cliente> y con ?v=manual-<cliente>.
   const clave = (id) => id.toLowerCase().replace(/^manual-/, '');
 
@@ -14,7 +16,7 @@
     boton.setAttribute('aria-label', (esDeMarca(m) ? 'Ver video ' : 'Ver manual ') + m.nombre);
     boton.onclick = () => abrir(m);
 
-    const portada = document.createElement('div');
+    const portada = document.createElement('span');
     portada.className = 'thumb';
     if (m.portada) {
       portada.style.backgroundImage = `url("${encodeURI(m.portada)}")`;
@@ -24,7 +26,7 @@
     play.setAttribute('aria-hidden', 'true');
     portada.append(play);
 
-    const nombre = document.createElement('div');
+    const nombre = document.createElement('span');
     nombre.className = 'name';
     nombre.textContent = m.nombre;
 
@@ -35,7 +37,7 @@
   }
 
   function abrir(m) {
-    $('titulo-video').textContent = (esDeMarca(m) ? 'BINATSA · ' : 'Manual ') + m.nombre;
+    $('titulo-video').textContent = titulo(m);
     avisoError.hidden = true;
     reproductor.muted = false;
     reproductor.src = encodeURI(m.video);

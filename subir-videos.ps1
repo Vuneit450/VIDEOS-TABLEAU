@@ -4,6 +4,7 @@
 #   "NOMBRE-EN-GITHUB.mp4 <= ARCHIVO.mp4"  -> en GitHub con el nombre de la izquierda; en Descargas, el de la derecha
 # Correr:  powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\subir-videos.ps1"
 # En una sesión de Claude, el equivalente es publicar_video.py (sube solo, sin preguntar).
+# El nombre en GitHub empieza con MANUAL- o BINATSA; se publica en mayúsculas y con guiones (manual-x_y.MP4 -> MANUAL-X-Y.mp4).
 # Si el nombre ya existe en GitHub, se reemplaza (los links no cambian). Si no existe, se agrega como video nuevo.
 # Los videos también se pueden pasar al correrlo, sin editar el archivo:
 #   powershell -ExecutionPolicy Bypass -File subir-videos.ps1 "MANUAL-X.mp4 <= ARCHIVO.mp4" "MANUAL-Y.mp4"
@@ -23,6 +24,7 @@ $Autor     = "Jonathan Frias"
 $Correo    = "Vuneit450@users.noreply.github.com"                          # correo privado de GitHub de Vuneit450
 $Carpeta   = Join-Path $env:TEMP "videos-tableau"
 $Descargas = Join-Path $env:USERPROFILE "Downloads"
+$Paginas   = "https://vuneit450.github.io/VIDEOS-TABLEAU/MANUALES-DE-USO"
 $PortadaGenerica = "portadas/BINATSA.png"   # para videos nuevos sin portada propia (se cambia después)
 
 # 0. Git: si la PC no lo tiene, se instala solo (con winget o con el instalador oficial de Git para Windows)
@@ -43,82 +45,103 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
   if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host "Instala Git desde https://git-scm.com/download/win y vuelve a correr la línea."; return }
   Write-Host "Git instalado."
 }
+if ((git --version) -match '(\d+)\.(\d+)' -and [version]"$($Matches[1]).$($Matches[2])" -lt [version]"2.34") {
+  Write-Host "Tu Git es muy viejo. Actualízalo con:  winget upgrade --id Git.Git -e   y vuelve a correr la línea."; return
+}
 
 # 1. Leer la lista y revisar cada archivo en Descargas
 $Plan = @()
 foreach ($linea in $Videos) {
-  if ($linea -match '^\s*(.+?)\s*<=\s*(.+?)\s*$') { $destino = $Matches[1]; $archivo = $Matches[2] } else { $destino = $linea.Trim(); $archivo = $linea.Trim() }
-  if ($destino -notmatch '^[A-Za-z0-9_-]+\.mp4$') { Write-Host "Nombre no válido para GitHub: '$destino'. Usa letras sin acento, números y guiones, y termina en .mp4 (ejemplo: MANUAL-CLIENTE.mp4)."; return }
-  $ruta = Join-Path $Descargas $archivo
-  if (-not (Test-Path $ruta)) { Write-Host "No encontré $ruta"; return }
-  $item = Get-Item $ruta; $mb = [math]::Round($item.Length / 1MB, 1)
-  if ($mb -ge 100) { Write-Host "$archivo pesa $mb MB; GitHub no acepta 100 MB o más."; return }
-  $Plan += [pscustomobject]@{ Destino = $destino; Ruta = $ruta; MB = $mb; Fecha = $item.LastWriteTime }
-}
-
-# 2. Copia limpia del repo
-if (Test-Path $Carpeta) { Remove-Item $Carpeta -Recurse -Force }
-git clone --depth 1 $Repo $Carpeta
-if ($LASTEXITCODE -ne 0) { Write-Host "No se pudo clonar el repo (inicia sesión en GitHub como Vuneit450)."; return }
-
-Write-Host ""
-foreach ($p in $Plan) {
-  $p | Add-Member Nuevo (-not (Test-Path (Join-Path $Carpeta "MANUALES-DE-USO\$($p.Destino)")))
-  $accion = if ($p.Nuevo) { "NUEVO     " } else { "REEMPLAZA " }
-  Write-Host ("{0} {1}  <=  {2}  ({3} MB, modificado {4})" -f $accion, $p.Destino, (Split-Path $p.Ruta -Leaf), $p.MB, $p.Fecha)
-}
-Write-Host ""
-Write-Host "Revisa que las fechas sean las de los videos NUEVOS."
-$resp = Read-Host "¿Subo estos $($Plan.Count) videos? (s/n)"
-if ($resp -ne "s") { Write-Host "Cancelado. No se subió nada."; return }
-
-# 3. Copiar los videos; a los nuevos, agregarles su línea en index.html
-$Index = Join-Path $Carpeta "index.html"
-foreach ($p in $Plan) {
-  Copy-Item $p.Ruta (Join-Path $Carpeta "MANUALES-DE-USO\$($p.Destino)") -Force
-  if ($p.Nuevo) {
-    $base = [IO.Path]::GetFileNameWithoutExtension($p.Destino)
-    $id = ($base.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')   # la galería lo abre con ?v=manual-x y con ?v=x
-    $nombre = ($base -replace '^MANUAL-', '' -replace '[-_]+', ' ')
-    $nueva = "    { id: '$id', nombre: '$nombre', video: 'MANUALES-DE-USO/$($p.Destino)', portada: '$PortadaGenerica' },"
-    $lineas = [Collections.Generic.List[string]](Get-Content $Index -Encoding UTF8)
-    $ultima = -1; for ($i = 0; $i -lt $lineas.Count; $i++) { if ($lineas[$i] -match "^\s*\{ id: '") { $ultima = $i } }
-    if ($ultima -ge 0) { $lineas.Insert($ultima + 1, $nueva); [IO.File]::WriteAllText($Index, ($lineas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false)); Write-Host "index.html: agregado '$nombre' (con la portada genérica; cámbiala después)" }
-    else { Write-Host "Aviso: no encontré la lista de videos en index.html; agrega '$($p.Destino)' a mano." }
+  if ($linea -match '^\s*(.+?)\s*<=\s*(.+?)\s*$') { $pedido = $Matches[1]; $archivo = $Matches[2] } else { $pedido = $archivo = $linea.Trim() }
+  $base = ($pedido -replace '\.mp4$', '' -replace '_', '-').ToUpperInvariant()
+  if ($pedido -notmatch '\.mp4$' -or $base -cnotmatch '^(MANUAL-[A-Z0-9-]+|BINATSA(-[A-Z0-9-]+)?)$') {
+    Write-Host "Nombre no válido para GitHub: '$pedido'. Empieza con MANUAL- o BINATSA, usa letras sin acento, números y guiones, y termina en .mp4 (ejemplo: MANUAL-CLIENTE.mp4)."; return
   }
+  if ($Plan.Base -contains $base) { Write-Host "$base.mp4 está dos veces en la lista; deja una sola línea."; return }
+  $ruta = Join-Path $Descargas $archivo
+  if (-not (Test-Path -LiteralPath $ruta)) { Write-Host "No encontré $ruta"; return }
+  $item = Get-Item -LiteralPath $ruta; $mb = [math]::Round($item.Length / 1MB, 1)
+  if ($item.Length -ge 100MB) { Write-Host "$archivo pesa $mb MB; GitHub no acepta 100 MB o más."; return }
+  $Plan += [pscustomobject]@{ Base = $base; Destino = "$base.mp4"; Ruta = $ruta; Bytes = $item.Length; MB = $mb; Fecha = $item.LastWriteTime; Url = "$Paginas/$base.mp4" }
 }
 
-# 4. Subir (como Jonathan Frias, cuenta Vuneit450)
-Push-Location $Carpeta
-git config user.name  $Autor
-git config user.email $Correo
-git add MANUALES-DE-USO index.html
-git status --short
-git commit -m "Manuales en video: $(($Plan | ForEach-Object { $_.Destino }) -join ', ')"
-if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Host "No hubo cambios: los archivos son iguales a los publicados."; return }
-# Si alguien subió algo mientras tanto (otro hilo u otra PC), se trae lo nuevo y se reintenta
-$ok = 1
-foreach ($intento in 1..4) {
-  git push origin main
-  $ok = $LASTEXITCODE
-  if ($ok -eq 0) { break }
-  Write-Host "El repo cambió mientras tanto; traigo lo nuevo y reintento ($intento de 4)..."
-  git pull --rebase --depth 50 origin main
-  Start-Sleep -Seconds (2 * $intento)
-}
-Pop-Location
-if ($ok -ne 0) { Write-Host "El push falló. Revisa que hayas iniciado sesión como Vuneit450 y vuelve a correr la línea."; return }
+function Get-Publicados { @(git -C $Carpeta ls-tree --name-only HEAD MANUALES-DE-USO/ | Split-Path -Leaf) }
 
-# 5. Comprobar los links (GitHub Pages tarda 1-2 min)
+# Copia los videos y, a los nuevos, les agrega su línea en index.html
+function Add-Videos {
+  $publicados = Get-Publicados
+  $index = Join-Path $Carpeta "index.html"
+  $carpetaVideos = Join-Path $Carpeta "MANUALES-DE-USO"
+  New-Item $carpetaVideos -ItemType Directory -Force | Out-Null
+  foreach ($p in $Plan) {
+    Copy-Item -LiteralPath $p.Ruta (Join-Path $carpetaVideos $p.Destino) -Force
+    if ($publicados -contains $p.Destino) { continue }
+    $id = $p.Base.ToLowerInvariant()   # la galería lo abre con ?v=manual-x y con ?v=x
+    $nombre = $p.Base -replace '^(MANUAL|BINATSA)-', '' -replace '-+', ' '
+    $nueva = "    { id: '$id', nombre: '$nombre', video: 'MANUALES-DE-USO/$($p.Destino)', portada: '$PortadaGenerica' },"
+    $lineas = [Collections.Generic.List[string]](Get-Content $index -Encoding UTF8)
+    $ultima = $lineas.FindLastIndex([Predicate[string]]{ param($l) $l -match "^\s*\{ id: '" })
+    if ($ultima -lt 0) { Write-Host "Aviso: no encontré la lista de videos en index.html; agrega '$($p.Destino)' a mano."; continue }
+    $lineas.Insert($ultima + 1, $nueva)
+    [IO.File]::WriteAllText($index, ($lineas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+    Write-Host "index.html: agregado '$nombre' (con la portada genérica; cámbiala después)"
+  }
+  git -C $Carpeta add --sparse MANUALES-DE-USO index.html
+}
+
+try {
+  # 2. Copia limpia del repo, sin bajar los videos ya publicados (son más de 500 MB y no hacen falta)
+  if (Test-Path $Carpeta) { Remove-Item $Carpeta -Recurse -Force }
+  git clone -q --depth 1 --filter=blob:none --sparse $Repo $Carpeta
+  if ($LASTEXITCODE -ne 0) { Write-Host "No se pudo clonar el repo (revisa tu internet e inicia sesión en GitHub como Vuneit450)."; return }
+  git -C $Carpeta config user.name  $Autor
+  git -C $Carpeta config user.email $Correo
+
+  Write-Host ""
+  $publicados = Get-Publicados
+  foreach ($p in $Plan) {
+    $accion = if ($publicados -contains $p.Destino) { "REEMPLAZA " } else { "NUEVO     " }
+    Write-Host ("{0} {1}  <=  {2}  ({3} MB, modificado {4})" -f $accion, $p.Destino, (Split-Path $p.Ruta -Leaf), $p.MB, $p.Fecha)
+  }
+  Write-Host ""
+  Write-Host "Revisa que las fechas sean las de los videos NUEVOS."
+  $resp = Read-Host "¿Subo estos $($Plan.Count) videos? (s/n)"
+  if ($resp -ne "s") { Write-Host "Cancelado. No se subió nada."; return }
+
+  # 3. Subir (como Jonathan Frias, cuenta Vuneit450). Si alguien publicó algo mientras tanto (otro hilo u otra PC),
+  #    se parte de lo nuevo y se vuelven a agregar los videos: así no hay choques que resolver.
+  $subido = $false
+  foreach ($intento in 1..4) {
+    Add-Videos
+    git -C $Carpeta commit -q -m "Manuales en video: $($Plan.Destino -join ', ')"
+    if ($LASTEXITCODE -ne 0) { Write-Host "No hubo cambios: los archivos son iguales a los publicados."; return }
+    git -C $Carpeta push -q --no-thin origin HEAD:main   # --no-thin: sin él, git baja el video viejo para comparar
+    if ($LASTEXITCODE -eq 0) { $subido = $true; break }
+    $antes = git -C $Carpeta rev-parse HEAD~1
+    git -C $Carpeta fetch -q --depth 1 origin main
+    if ($LASTEXITCODE -ne 0 -or $antes -eq (git -C $Carpeta rev-parse FETCH_HEAD)) { break }   # nadie publicó: el problema es otro
+    Write-Host "El repo cambió mientras tanto; parto de lo nuevo y reintento ($intento de 4)..."
+    Remove-Item (Join-Path $Carpeta "MANUALES-DE-USO") -Recurse -Force
+    git -C $Carpeta reset -q --hard FETCH_HEAD
+    Start-Sleep -Seconds (2 * $intento)
+  }
+  if (-not $subido) { Write-Host "El push falló. Revisa tu internet y que hayas iniciado sesión como Vuneit450, y vuelve a correr la línea."; return }
+} finally {
+  if (Test-Path $Carpeta) { Remove-Item $Carpeta -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+# 4. Comprobar los links (GitHub Pages suele tardar 1-3 min; se espera hasta 6)
 Write-Host ""
-Write-Host "Esperando a que GitHub Pages publique..."
-Start-Sleep -Seconds 180
-foreach ($p in $Plan) {
-  $url = "https://vuneit450.github.io/VIDEOS-TABLEAU/MANUALES-DE-USO/$($p.Destino)"
-  try {
-    $r = Invoke-WebRequest -Uri $url -Method Head -UseBasicParsing
-    if ([long]$r.Headers["Content-Length"] -eq (Get-Item $p.Ruta).Length) { Write-Host "OK      $url" }
-    else { Write-Host "AÚN NO  $url (GitHub Pages aún no termina; revisa el link en unos minutos)" }
-  } catch { Write-Host "ERROR   $url  $($_.Exception.Message)" }
+Write-Host "Subido. Esperando a que GitHub Pages publique..."
+$faltan = $Plan
+foreach ($vuelta in 1..18) {
+  Start-Sleep -Seconds 20
+  $faltan = @($faltan | Where-Object {
+    $largo = -1
+    try { $largo = [long]"$((Invoke-WebRequest -Uri $_.Url -Method Head -UseBasicParsing -TimeoutSec 30).Headers['Content-Length'])" } catch { }   # 404 mientras publica
+    if ($largo -eq $_.Bytes) { Write-Host "OK      $($_.Url)"; $false } else { $true }
+  })
+  if (-not $faltan) { break }
 }
+foreach ($p in $faltan) { Write-Host "AÚN NO  $($p.Url) (GitHub Pages no termina; revisa el link en unos minutos)" }
 }

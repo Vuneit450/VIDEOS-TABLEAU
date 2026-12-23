@@ -39,7 +39,7 @@ const sobran = portadas.filter((p) => !lista.some((m) => m.portada === p));
 revisar('no hay portadas sin usar', !sobran.length, sobran.join(', '));
 const ids = lista.map((m) => m.id.replace(/^manual-/, ''));
 revisar('los ids no se repiten', new Set(ids).size === ids.length, ids.join(', '));
-const malNombre = videos.filter((v) => !/^MANUALES-DE-USO\/(MANUAL|BINATSA)[A-Z0-9-]*\.mp4$/.test(v));
+const malNombre = videos.filter((v) => !/^MANUALES-DE-USO\/(MANUAL-[A-Z0-9-]+|BINATSA(-[A-Z0-9-]+)?)\.mp4$/.test(v));
 revisar('nombres MANUAL-<CLIENTE>.mp4 o BINATSA-<TEMA>.mp4', !malNombre.length, malNombre.join(', '));
 
 // 2. Límites de GitHub: 100 MB por archivo y 1 GB por sitio de Pages
@@ -48,8 +48,7 @@ revisar('cada video pesa menos de 100 MB', pesos.every((p) => p < 100));
 revisar(`el sitio pesa menos de 900 MB (van ${Math.round(total)})`, total < 900);
 
 // 3. La galería funciona
-const titulo = () => pagina.locator('#titulo-video').textContent();
-const abierto = () => pagina.evaluate(() => document.getElementById('modal').open);
+const abierto = (p = pagina) => p.evaluate(() => document.getElementById('modal').open);
 const tarjetas = pagina.locator('.card');
 revisar('una tarjeta por video', (await tarjetas.count()) === lista.length);
 revisar('los videos BINATSA van en su sección', (await pagina.locator('#lista-binatsa .card').count()) === videos.filter((v) => v.includes('/BINATSA')).length);
@@ -73,15 +72,22 @@ revisar('cerrar antes de que cargue no deja mudo el siguiente video', !(await pa
 await pagina.mouse.click(5, 5);
 revisar('tocar fuera del video cierra', !(await abierto()));
 
-for (const m of lista) {
+// Cada video abre con sus 4 formas de enlace (una pestaña por video, a la vez) y con su propio archivo
+const rotos = [], titulos = [];
+await Promise.all(lista.map(async (m) => {
+  const p = await navegador.newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
   const corto = m.id.replace(/^manual-/, '');
   for (const enlace of [`?v=${corto}`, `?v=manual-${corto}`, `#${corto}`, `?v=${corto.toUpperCase()}`]) {
-    await pagina.goto('about:blank');
-    await pagina.goto(base + enlace);
-    if (!(await abierto()) || !(await titulo()).endsWith(m.nombre)) revisar(`enlace directo ${enlace}`, false);
+    await p.goto('about:blank');
+    await p.goto(base + enlace);
+    if (!(await abierto(p)) || (await p.locator('#reproductor').getAttribute('src')) !== m.video) rotos.push(enlace);
   }
-}
-revisar('enlaces directos revisados', true);
+  titulos.push(await p.locator('#titulo-video').textContent());
+  await p.close();
+}));
+revisar(`los ${lista.length * 4} enlaces directos abren su video`, !rotos.length, rotos.join(', '));
+revisar('cada título dice qué video es, sin repetir BINATSA', new Set(titulos).size === lista.length && titulos.every((t) => /^(Manual |BINATSA)/.test(t) && !/BINATSA.*BINATSA/i.test(t)), titulos.join(', '));
 await pagina.goto(base + '?v=no-existe');
 revisar('un enlace desconocido muestra la galería', !(await abierto()) && (await tarjetas.count()) === lista.length);
 
