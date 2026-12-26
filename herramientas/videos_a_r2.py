@@ -11,8 +11,10 @@ No borra nada, no toca el historial ni mueve los videos.
 """
 import argparse
 import hashlib
+import http.client
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -29,7 +31,7 @@ def publicado(url, bytes_):
     try:
         with urllib.request.urlopen(pedido, timeout=60) as r:
             return int(r.headers.get('Content-Length', -1)) == bytes_
-    except OSError as e:
+    except (OSError, http.client.HTTPException, ValueError) as e:
         print(f'  no responde: {e}')
         return False
 
@@ -41,8 +43,11 @@ def main():
     p.add_argument('--subir', action='store_true', help='sube de verdad; sin esto solo muestra lo que haría')
     p.add_argument('--repo', default=Path(__file__).resolve().parent.parent, type=Path)
     a = p.parse_args()
-    if not a.base.startswith('https://'):
-        sys.exit('--base debe empezar con https://')
+    # Los dos terminan en una orden y en una dirección pública: solo se acepta su forma exacta.
+    if not re.fullmatch(r'https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?(/[A-Za-z0-9._~-]+)*/?', a.base):
+        sys.exit('--base debe ser una dirección https:// sin espacios, parámetros ni símbolos, como https://videos.ejemplo.com')
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,61}[a-z0-9]', a.bucket):
+        sys.exit('--bucket debe tener de 3 a 63 minúsculas, números o guiones.')
     base = a.base.rstrip('/')
     videos = sorted((a.repo / 'MANUALES-DE-USO').glob('*.mp4'))
     if not videos:
@@ -54,6 +59,8 @@ def main():
         datos = v.read_bytes()
         if datos.startswith(b'version https://git-lfs'):
             sys.exit(f'{v.name} es un puntero, no el video. Baja el archivo completo.')
+        if datos[4:8] != b'ftyp':
+            sys.exit(f'{v.name} no es un MP4 (está vacío, incompleto o es otro tipo de archivo).')
         # La huella en la ruta hace que un video reemplazado tenga dirección nueva (sin copias viejas en caché).
         clave = f'videos/{hashlib.sha256(datos).hexdigest()[:12]}/{v.name}'
         url = f'{base}/{clave}'

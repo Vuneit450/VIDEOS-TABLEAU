@@ -13,7 +13,8 @@ Galería de manuales en video: https://vuneit450.github.io/VIDEOS-TABLEAU/
 | Portadas (PNG de 1600 × 560) | `portadas/` |
 | Subir o reemplazar videos desde Windows | `subir-videos.ps1` |
 | Revisar todo antes de publicar | `node pruebas/probar.mjs` |
-| Última revisión y pendientes | `docs/revision-2026-12-23.md` |
+| Atacar la galería y los scripts con entradas hostiles | `node pruebas/estres.mjs` |
+| Última revisión y pendientes | `docs/estres-2026-12-26.md` (anterior: `docs/revision-2026-12-23.md`) |
 
 ## Reglas
 - **No renombrar ni mover** videos, portadas ni `subir-videos.ps1`: hay tableros y mensajes que ya usan esos enlaces. Para actualizar un video, se reemplaza con el mismo nombre.

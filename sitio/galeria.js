@@ -39,7 +39,8 @@
   const extras = $('extras'), pestanas = $('pestanas'), panel = $('panel'), botonSeguir = $('seguir');
   // Capítulos, subtítulos y lo demás salen de sitio/datos.js. Un video sin datos se ve como siempre.
   const todos = typeof DATOS === 'undefined' ? {} : DATOS;
-  let video = null, datos = null, desde = 0, hasta = null;
+  const datosDe = (m) => Object.hasOwn(todos, clave(m.id)) ? todos[clave(m.id)] : null;
+  let video = null, datos = null, desde = 0, hasta = null, pintados = {};
 
   const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const el = (etiqueta, propiedades = {}, ...hijos) => {
@@ -50,14 +51,15 @@
   const enlace = (m, t, fin) => `${location.origin}${location.pathname}?v=${clave(m.id)}&t=${Math.floor(t)}${fin ? `&fin=${Math.ceil(fin)}` : ''}`;
 
   async function copiar(texto, boton) {
-    const antes = boton.textContent;
+    // El texto original se guarda una vez: con dos toques seguidos, el botón se quedaba en «Copiado».
+    boton.dataset.antes ??= boton.textContent;
     try {
       await navigator.clipboard.writeText(texto);
       boton.textContent = 'Copiado';
     } catch {
       prompt('Copia este texto:', texto);
     }
-    setTimeout(() => { boton.textContent = antes; }, 1500);
+    setTimeout(() => { boton.textContent = boton.dataset.antes; }, 1500);
   }
 
   // Va al segundo "t"; con "fin" reproduce solo hasta ahí.
@@ -65,6 +67,7 @@
     desde = t;
     hasta = fin > t ? fin : null;
     botonSeguir.hidden = true;
+    if (reproductor.error) { avisoError.hidden = true; reproductor.load(); }   // falló la carga: se intenta otra vez
     reproductor.currentTime = t;
     reproducir();
   }
@@ -81,13 +84,22 @@
 
   // Examen: el resultado se guarda solo en este dispositivo. La página es pública y sin servidor:
   // no puede registrar quién vio el video ni comprobar quién contestó.
-  const guardado = (id) => { try { return JSON.parse(localStorage.getItem('examen:' + id)); } catch { return null; } };
+  // Lo guardado puede estar dañado o ser de otra versión: si no tiene la forma esperada, es como si no hubiera nada.
+  const guardado = (id) => {
+    try {
+      const r = JSON.parse(localStorage.getItem('examen:' + id));
+      const valido = typeof r?.nombre === 'string' && typeof r.fecha === 'string' && Number.isInteger(r.total)
+        && Number.isInteger(r.aciertos) && r.aciertos >= 0 && r.aciertos <= r.total;
+      return valido ? r : null;
+    } catch { return null; }
+  };
   const guardar = (id, r) => { try { localStorage.setItem('examen:' + id, JSON.stringify(r)); } catch { /* sin almacenamiento */ } };
 
   function constancia(m, r) {
     return ['CONSTANCIA DE EXAMEN · BINATSA', `Video: ${titulo(m)}`, `Nombre (escrito por quien contestó): ${r.nombre || 'sin nombre'}`,
       `Aciertos: ${r.aciertos} de ${r.total}`, `Fecha: ${r.fecha}`, '',
-      'Generada en este dispositivo. No está verificada ni se registra en ningún servidor.'].join('\n');
+      'Generada en este dispositivo. No está verificada ni se registra en ningún servidor.'].join('\n')
+      .replace(/[\ud800-\udfff]/gu, '\ufffd');   // medio emoji suelto: encodeURIComponent fallaría
   }
 
   function cajaConstancia(m, r) {
@@ -144,7 +156,8 @@
 
   function mostrar(nombre) {
     const [, , pintar] = PANELES.find((p) => p[0] === nombre);
-    panel.replaceChildren(pintar());
+    // Cada pestaña se pinta una vez por video: al ir y volver no se borran las respuestas del examen.
+    panel.replaceChildren(pintados[nombre] ??= pintar());
     for (const b of pestanas.children) b.setAttribute('aria-pressed', b.textContent === nombre);
   }
 
@@ -153,6 +166,7 @@
     extras.hidden = !visibles.length;
     pestanas.replaceChildren(...visibles.map(([nombre]) => el('button', { type: 'button', textContent: nombre, onclick: () => mostrar(nombre) })));
     panel.replaceChildren();
+    pintados = {};
     if (visibles.length) mostrar(visibles[0][0]);
   }
 
@@ -183,7 +197,7 @@
 
   function abrir(m, t = 0, fin = null) {
     video = m;
-    datos = todos[clave(m.id)] || null;
+    datos = datosDe(m);
     desde = t;
     hasta = fin > t ? fin : null;
     $('titulo-video').textContent = titulo(m);
@@ -196,7 +210,7 @@
       reproductor.append(el('track', { kind: 'subtitles', srclang: 'es', label: 'Español', src: `subtitulos/${clave(m.id)}.vtt` }));
     }
     pintarExtras();
-    modal.showModal();
+    if (!modal.open) modal.showModal();
     modal.scrollTop = $('caja').scrollTop = 0;
     if (t) reproductor.currentTime = t;
     reproducir();
@@ -204,9 +218,11 @@
 
   // <dialog> cierra con Esc, atrapa el foco y lo devuelve a la tarjeta por su cuenta.
   modal.addEventListener('close', () => {
+    if (modal.open) return;   // el aviso llega con retraso: si ya se abrió otro video, no se le quita
     reproductor.pause();
     quitarSubtitulos();
     panel.replaceChildren();
+    pintados = {};
     hasta = null;
     reproductor.removeAttribute('src');
     reproductor.load();
@@ -222,17 +238,20 @@
   });
   // Si el video se reemplazó, sus tiempos ya no sirven: se esconden capítulos, subtítulos y lo demás.
   reproductor.addEventListener('loadedmetadata', () => {
+    // Un enlace que apunta más allá del final empieza desde el principio (si no, saltaba al final y abría el examen).
+    if (desde >= reproductor.duration) { desde = 0; hasta = null; reproductor.currentTime = 0; }
     if (!datos || Math.abs(reproductor.duration - datos.duracion) < 1.5) return;
     datos = null;
     hasta = null;
     quitarSubtitulos();
     pintarExtras();
   });
+  // Si la persona se salió del tramo por su cuenta, ya no se le detiene.
+  reproductor.addEventListener('seeking', () => {
+    if (hasta !== null && (reproductor.currentTime < desde - 2 || reproductor.currentTime > hasta + 2)) hasta = null;
+  });
   reproductor.addEventListener('timeupdate', () => {
-    if (hasta === null) return;
-    // Si la persona se salió del tramo por su cuenta, ya no se le detiene.
-    if (reproductor.currentTime < desde - 2 || reproductor.currentTime > hasta + 2) { hasta = null; return; }
-    if (reproductor.currentTime < hasta) return;
+    if (hasta === null || reproductor.seeking || reproductor.currentTime < hasta) return;
     hasta = null;
     reproductor.pause();
     botonSeguir.hidden = false;
@@ -247,16 +266,20 @@
   // También se quita si el sonido se activa con los controles del video.
   reproductor.addEventListener('volumechange', () => { if (!reproductor.muted) botonSonido.hidden = true; });
   $('cerrar').onclick = () => modal.close();
-  modal.onclick = (e) => { if (e.target === modal) modal.close(); };
+  // Cierra al tocar fuera, pero no al arrastrar desde adentro (p. ej. al seleccionar el nombre en el examen).
+  let empezoFuera = false;
+  modal.addEventListener('pointerdown', (e) => { empezoFuera = e.target === modal; });
+  modal.onclick = (e) => { if (e.target === modal && empezoFuera) modal.close(); };
 
   for (const m of MANUALES) $(esDeMarca(m) ? 'lista-binatsa' : 'lista-manuales').append(tarjeta(m));
 
-  // Buscador: en lo que se dice en cada video y en los nombres de los capítulos, sin importar acentos.
+  // Buscador: en el nombre de cada video, sus capítulos y lo que se dice, sin importar acentos.
   const simple = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const indice = MANUALES.flatMap((m) => {
-    const d = todos[clave(m.id)];
-    return d ? [...d.capitulos, ...d.texto].map(([t, texto]) => ({ m, t, texto, buscable: simple(texto) })) : [];
-  });
+  const entrada = (m) => ([t, texto]) => ({ m, t, texto, buscable: simple(texto) });
+  const indice = [...MANUALES.map((m) => entrada(m)([0, titulo(m)])), ...MANUALES.flatMap((m) => {
+    const d = datosDe(m);
+    return d ? [...d.capitulos, ...d.texto].map(entrada(m)) : [];
+  })];
   function buscar() {
     const palabras = simple($('buscar').value).split(/\s+/).filter(Boolean);
     const hallados = palabras.join('').length < 3 ? null : indice.filter((r) => palabras.every((p) => r.buscable.includes(p)));
@@ -272,11 +295,16 @@
   $('buscar').addEventListener('input', buscar);
   $('buscador').onsubmit = (e) => { e.preventDefault(); $('resultados').querySelector('button')?.focus(); };
 
-  // Enlace directo: ?v=tiktok (o #tiktok) abre ese video al cargar.
+  // Enlace directo: ?v=tiktok (o #tiktok) abre ese video al cargar, y #tiktok también con la página ya abierta.
   // Con &t=90 empieza en ese segundo y con &fin=120 reproduce solo ese tramo.
   const parametros = new URLSearchParams(location.search);
-  const pedido = clave(parametros.get('v') || location.hash.slice(1));
-  const inicial = pedido && MANUALES.find((m) => clave(m.id) === pedido);
-  const segundo = (nombre) => Math.max(0, Number(parametros.get(nombre)) || 0);
+  const buscarVideo = (id) => MANUALES.find((m) => clave(m.id) === clave(id.trim()));
+  const inicial = buscarVideo(parametros.get('v') || location.hash.slice(1));
+  // Number() acepta «Infinity» y «1e999», y currentTime no: cuentan como tiempo mal escrito.
+  const segundo = (nombre) => { const s = Number(parametros.get(nombre)); return Number.isFinite(s) && s > 0 ? s : 0; };
   if (inicial) abrir(inicial, segundo('t'), segundo('fin') || null);
+  window.addEventListener('hashchange', () => {
+    const m = buscarVideo(location.hash.slice(1));
+    if (m) abrir(m);
+  });
 })();

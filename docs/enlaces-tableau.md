@@ -4,10 +4,12 @@ Cada enlace abre el manual en el minuto de esa vista, reproduce solo ese tramo y
 Archivo generado por `datos/generar.py`.
 
 ## Cómo ponerlo en un tablero
-1. En el tablero, arrastra un objeto **Botón de navegación** o **Texto**.
-2. Texto del botón: `▶ ¿Cómo se lee esto?`
-3. Pega como URL el enlace de la vista (tabla de abajo). Con un objeto de texto, usa *Insertar hipervínculo*.
-4. Pruébalo en el tablero publicado.
+1. En el tablero, arrastra un objeto **Imagen** con el dibujo del botón (`▶ ¿Cómo se lee esto?`).
+2. En sus opciones, pega el enlace de la vista (tabla de abajo) como URL que se abre al hacer clic.
+3. Pruébalo en el tablero publicado.
+
+Si editas en la web (Tableau Cloud o Server), también sirve un objeto **Texto** con hipervínculo.
+El **Botón de navegación** no sirve: solo lleva a otras hojas o tableros, no a una dirección web.
 
 Para una página web o una app:
 

@@ -11,6 +11,8 @@ Si se reemplaza un video hay que volver a medirlos: la página compara la duraci
 esconde capítulos, subtítulos, preguntas y examen de ese video.
 """
 import json
+import math
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -131,24 +133,42 @@ EXAMENES = {
 
 def reloj(s, decimales=False):
     if decimales:
-        return f'{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}'
+        ms = round(s * 1000)   # en enteros: 59.9996 es 01:00.000, no 00:60.000
+        return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d}.{ms % 1000:03d}'
     return f'{int(s // 60)}:{int(s % 60):02d}'
 
 
-def subtitulos(ident):
+def subtitulos(ident, dur):
+    """Lee datos/<id>.txt. Si una línea está mal, dice cuál y no se escribe ningún archivo."""
     filas = []
-    for linea in (RAIZ / 'datos' / f'{ident}.txt').read_text(encoding='utf-8').splitlines():
-        ini, fin, texto = linea.split(' ', 2)
-        filas.append([float(ini), float(fin), texto])
+    for n, linea in enumerate((RAIZ / 'datos' / f'{ident}.txt').read_text(encoding='utf-8-sig').splitlines(), 1):
+        if not linea.strip():
+            continue
+        try:
+            ini, fin, texto = linea.split(None, 2)
+            ini, fin = float(ini), float(fin)
+        except ValueError:
+            sys.exit(f'datos/{ident}.txt, línea {n}: debe ser «inicio fin texto», con los tiempos en segundos.')
+        if not (math.isfinite(ini) and math.isfinite(fin) and 0 <= ini < fin <= dur + 0.1):   # 0.1: los tiempos están redondeados
+            sys.exit(f'datos/{ident}.txt, línea {n}: el inicio debe ir antes del fin, y los dos dentro del video ({dur} s).')
+        if filas and ini <= filas[-1][0]:
+            sys.exit(f'datos/{ident}.txt, línea {n}: empieza antes que la línea anterior.')
+        filas.append([ini, fin, texto])
     return filas
+
+
+def texto_vtt(t):
+    """En un .vtt, «<», «&» y «-->» son código: sin esto, el subtítulo se corta."""
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
 def main():
     datos = {}
+    todos = {ident: subtitulos(ident, dur) for ident, (_, dur, _, _) in VIDEOS.items()}   # revisa todo antes de escribir
     (RAIZ / 'subtitulos').mkdir(exist_ok=True)
     for ident, (archivo, dur, peso, nombre) in VIDEOS.items():
-        cues = subtitulos(ident)
-        cuerpo = ''.join(f'{reloj(a, True)} --> {reloj(b, True)}\n{t}\n\n' for a, b, t in cues)
+        cues = todos[ident]
+        cuerpo = ''.join(f'{reloj(a, True)} --> {reloj(b, True)}\n{texto_vtt(t)}\n\n' for a, b, t in cues)
         (RAIZ / 'subtitulos' / f'{ident}.vtt').write_text('WEBVTT\n\n' + cuerpo, encoding='utf-8')
         datos[ident] = {
             'duracion': dur, 'bytes': peso,
@@ -167,10 +187,11 @@ def tabla():
           'Cada enlace abre el manual en el minuto de esa vista, reproduce solo ese tramo y deja seguir viendo.',
           'Archivo generado por `datos/generar.py`.', '',
           '## Cómo ponerlo en un tablero',
-          '1. En el tablero, arrastra un objeto **Botón de navegación** o **Texto**.',
-          '2. Texto del botón: `▶ ¿Cómo se lee esto?`',
-          '3. Pega como URL el enlace de la vista (tabla de abajo). Con un objeto de texto, usa *Insertar hipervínculo*.',
-          '4. Pruébalo en el tablero publicado.', '',
+          '1. En el tablero, arrastra un objeto **Imagen** con el dibujo del botón (`▶ ¿Cómo se lee esto?`).',
+          '2. En sus opciones, pega el enlace de la vista (tabla de abajo) como URL que se abre al hacer clic.',
+          '3. Pruébalo en el tablero publicado.', '',
+          'Si editas en la web (Tableau Cloud o Server), también sirve un objeto **Texto** con hipervínculo.',
+          'El **Botón de navegación** no sirve: solo lleva a otras hojas o tableros, no a una dirección web.', '',
           'Para una página web o una app:', '',
           '```html',
           f'<a href="{BASE}?v=gmf&t=22&fin=106" target="_blank" rel="noopener">▶ ¿Cómo se lee esto?</a>',

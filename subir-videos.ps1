@@ -38,6 +38,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
       $inst = $rel.assets | Where-Object { $_.name -match '^Git-.*-64-bit\.exe$' } | Select-Object -First 1
       $exe = Join-Path $env:TEMP $inst.name
       Invoke-WebRequest $inst.browser_download_url -OutFile $exe -UseBasicParsing
+      if ((Get-AuthenticodeSignature $exe).Status -ne 'Valid') { throw "el instalador descargado no tiene una firma válida; no lo ejecuté." }
       Start-Process $exe -ArgumentList '/VERYSILENT', '/NORESTART' -Wait
     }
   } catch { Write-Host "No pude instalar Git solo: $($_.Exception.Message)" }
@@ -54,14 +55,21 @@ $Plan = @()
 foreach ($linea in $Videos) {
   if ($linea -match '^\s*(.+?)\s*<=\s*(.+?)\s*$') { $pedido = $Matches[1]; $archivo = $Matches[2] } else { $pedido = $archivo = $linea.Trim() }
   $base = ($pedido -replace '\.mp4$', '' -replace '_', '-').ToUpperInvariant()
-  if ($pedido -notmatch '\.mp4$' -or $base -cnotmatch '^(MANUAL-[A-Z0-9-]+|BINATSA(-[A-Z0-9-]+)?)$') {
+  if ($pedido -notmatch '\.mp4$' -or $base -cnotmatch '^(MANUAL-[A-Z0-9][A-Z0-9-]*|BINATSA(-[A-Z0-9][A-Z0-9-]*)?)$') {
     Write-Host "Nombre no válido para GitHub: '$pedido'. Empieza con MANUAL- o BINATSA, usa letras sin acento, números y guiones, y termina en .mp4 (ejemplo: MANUAL-CLIENTE.mp4)."; return
+  }
+  if ($base -match '^MANUAL-(MANUAL|BINATSA)(-|$)') {   # la galería quita "manual-" del enlace: ?v=binatsa abriría el otro video
+    Write-Host "Nombre no válido para GitHub: '$pedido'. Después de MANUAL- no puede ir MANUAL ni BINATSA: su enlace abriría otro video. Usa otro nombre."; return
   }
   if ($Plan.Base -contains $base) { Write-Host "$base.mp4 está dos veces en la lista; deja una sola línea."; return }
   $ruta = Join-Path $Descargas $archivo
-  if (-not (Test-Path -LiteralPath $ruta)) { Write-Host "No encontré $ruta"; return }
+  if (-not (Test-Path -LiteralPath $ruta -PathType Leaf)) { Write-Host "No encontré $ruta"; return }
   $item = Get-Item -LiteralPath $ruta; $mb = [math]::Round($item.Length / 1MB, 1)
   if ($item.Length -ge 100MB) { Write-Host "$archivo pesa $mb MB; GitHub no acepta 100 MB o más."; return }
+  # Un archivo vacío, a medio bajar o que no es MP4 reemplazaría al manual bueno: los MP4 dicen "ftyp" en los bytes 5 a 8.
+  $lector = [IO.File]::Open($item.FullName, 'Open', 'Read', 'ReadWrite'); $inicio = New-Object byte[] 8
+  try { [void]$lector.Read($inicio, 0, 8) } finally { $lector.Dispose() }
+  if ([Text.Encoding]::ASCII.GetString($inicio, 4, 4) -cne 'ftyp') { Write-Host "$archivo no es un video MP4 (está vacío, incompleto o es otro tipo de archivo). No se subió nada."; return }
   $Plan += [pscustomobject]@{ Base = $base; Destino = "$base.mp4"; Ruta = $ruta; Bytes = $item.Length; MB = $mb; Fecha = $item.LastWriteTime; Url = "$Paginas/$base.mp4" }
 }
 
